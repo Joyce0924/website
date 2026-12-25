@@ -1,0 +1,5 @@
+# GitHub Pages preview on the fork. The two templates read the standalone
+# yearbooks from static/2026 without publishing the rest of the repository.
+theme: null
+exclude: ["*"]
+include: [index.html, yearbook-en.html, yearbook-zh.html]
