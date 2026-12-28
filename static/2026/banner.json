@@ -5,8 +5,9 @@
     "name": "Yearbook",
     "eyebrow": "HAMi Community",
     "cta": "Read the yearbook",
-    "image": "/2026/mascot.png",
-    "photos": ["/2026/shot-18.webp", "/2026/shot-74.webp"]
+    "image": "/2026/globe.avif",
+    "description": "A year of sharing GPUs on Kubernetes, told by the people who built HAMi.",
+    "wrapped": "Get my Wrapped"
   },
   "zh": {
     "href": "/2026/zh.html",
@@ -14,7 +15,8 @@
     "name": "社区年鉴",
     "eyebrow": "HAMi 社区",
     "cta": "翻阅年鉴",
-    "image": "/2026/mascot.png",
-    "photos": ["/2026/shot-18.webp", "/2026/shot-74.webp"]
+    "image": "/2026/globe.avif",
+    "description": "在 Kubernetes 上共享 GPU，这一年有了哪些变化？来看看 HAMi 社区的故事。",
+    "wrapped": "个人年度报告"
   }
 }
