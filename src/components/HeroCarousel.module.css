@@ -103,6 +103,7 @@
   max-width: 25em;
   font-size: clamp(1rem, 1.3vw, 1.18rem);
   line-height: 1.65;
+  white-space: pre-line;
   text-wrap: balance;
   color: #d5dee8;
 }
@@ -304,6 +305,9 @@
 }
 
 @media (max-width: 360px) {
+  .copy p:lang(zh) {
+    font-size: 0.875rem;
+  }
   .links {
     gap: 6px;
   }
