@@ -1,0 +1,20 @@
+{
+  "en": {
+    "href": "/hami-website/2026/",
+    "title": "2026",
+    "name": "Yearbook",
+    "eyebrow": "HAMi Community",
+    "cta": "Read the yearbook",
+    "image": "/hami-website/2026/mascot.png",
+    "photos": ["/hami-website/2026/shot-18.webp", "/hami-website/2026/shot-74.webp"]
+  },
+  "zh": {
+    "href": "/hami-website/2026/zh.html",
+    "title": "2026",
+    "name": "社区年鉴",
+    "eyebrow": "HAMi 社区",
+    "cta": "翻阅年鉴",
+    "image": "/hami-website/2026/mascot.png",
+    "photos": ["/hami-website/2026/shot-18.webp", "/hami-website/2026/shot-74.webp"]
+  }
+}

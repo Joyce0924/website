@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "hami-docs",
+      "type": "skill-md",
+      "description": "Discover, search, and cite HAMi documentation and release resources.",
+      "url": "https://project-hami.io/.well-known/agent-skills/hami-docs/SKILL.md",
+      "digest": "sha256:9dd58ddd2d424d7ee8d0f2d1e516c84ea250a3b9b25117ae9ca30f5bb3de6007"
+    }
+  ]
+}

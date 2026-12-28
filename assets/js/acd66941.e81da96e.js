@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk_project_hami_website||=[]).push([[28695],{40581(e){e.exports=JSON.parse('{"slug":"kubecon-japan"}')}}]);

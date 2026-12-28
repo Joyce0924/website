@@ -1,0 +1,36 @@
+# HAMi
+
+> HAMi 是用于在 Kubernetes 中共享和调度异构 AI 计算设备的中间件。
+> 
+> Version: v2.11.0
+
+本索引收录最新稳定版的关键文档。部署前可通过设备支持表查询设备型号及其隔离能力，再查阅对应的设备指南。
+
+## 核心概念
+
+- [架构设计](https://chrisyy29.github.io/hami-website/zh/docs/core-concepts/architecture): 跟踪一个 Pod 的 NVIDIA GPU 显存请求，了解 Webhook 准入、调度器选卡、设备插件分配 GPU 和 HAMi-Core 在容器内执行限额的过程。
+- [GPU 虚拟化原理](https://chrisyy29.github.io/hami-website/zh/docs/core-concepts/gpu-virtualization): HAMi 如何用 binpack 或 spread 策略选择节点和 NVIDIA GPU，并通过拦截 CUDA API 调用限制容器的显存和算力。
+
+## 关键功能
+
+- [设备共享](https://chrisyy29.github.io/hami-website/zh/docs/key-features/device-sharing): 按 GPU 数量、显存和算力份额填写 NVIDIA 资源请求，了解槽位、显存和算力三项额度如何决定一张卡能容纳多少个 Pod。
+
+## 快速入门
+
+- [选择你的方案](https://chrisyy29.github.io/hami-website/zh/docs/get-started/choose-your-setup): 根据集群条件选择经典 HAMi 或 HAMi-DRA。如果已使用 Volcano 或 KAI Scheduler，可比较它们的 GPU 调度和隔离方式。
+- [快速部署](https://chrisyy29.github.io/hami-website/zh/docs/get-started/deploy-with-helm): 使用 Helm 安装 HAMi，在 NVIDIA GPU 上运行示例 Pod，并用 nvidia-smi 检查容器可见的显存容量。
+- [验证 HAMi 部署与 vGPU 行为](https://chrisyy29.github.io/hami-website/zh/docs/get-started/verify-hami): 用原生 GPU Pod 验证 NVIDIA 设备访问，检查 HAMi 组件，再用 vGPU Pod 验证显存限制，逐步定位部署故障。
+
+## 安装
+
+- [前置条件](https://chrisyy29.github.io/hami-website/zh/docs/installation/prerequisites): 安装 HAMi 前核对集群要求，准备 NVIDIA 节点的驱动和容器运行时，或查找其他设备的准备指南。
+- [通过 Helm 在线安装](https://chrisyy29.github.io/hami-website/zh/docs/installation/online-installation): 使用 Helm 新装 HAMi，按所选 Chart 版本准备 values 文件并配置镜像源，安装后验证调度器和设备插件。
+
+## 设备支持
+
+- [HAMi 支持的设备](https://chrisyy29.github.io/hami-website/zh/docs/userguide/device-supported): 查询 HAMi 支持的设备型号，比较各型号的显存和算力隔离能力，并查找对应的设备配置与资源分配指南。
+
+## 常见问题与故障排查
+
+- [常见问题](https://chrisyy29.github.io/hami-website/zh/docs/faq): 查询设备支持范围，排查显存限制未生效的问题，了解如何使用不同的资源名称让 HAMi 与 NVIDIA 设备插件共存。
+- [排障手册](https://chrisyy29.github.io/hami-website/zh/docs/troubleshooting): 按故障现象查找 HAMi 设备插件和 GPU 工作负载的排障步骤，结合日志、Pod 事件和运行时配置定位原因并选择修复方法。

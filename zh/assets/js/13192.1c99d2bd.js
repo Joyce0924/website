@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk_project_hami_website||=[]).push([[13192],{13192(e,c,r){r.d(c,{createArchitectureServices:()=>t.S});var t=r(84549);r(80184)}}]);

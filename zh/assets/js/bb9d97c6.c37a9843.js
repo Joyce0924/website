@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk_project_hami_website||=[]).push([[22059],{16558(e){e.exports=JSON.parse('{"slug":"kcd-vietnam"}')}}]);
