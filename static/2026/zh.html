@@ -7293,7 +7293,32 @@
           gap: 1vw;
         }
         #events:not(.overview) .story:before {
-          inset: var(--city-inset) 0;
+          content: none;
+        }
+        #events:not(.overview) .kicker,
+        #events .copy.on:not([inert]) :is(.event-date, h2, p) {
+          pointer-events: auto;
+        }
+        #events:not(.overview) :is(.kicker, .stepNo) {
+          text-shadow:
+            0 1px 2px #001c15e6,
+            0 0 4px #001c15b3;
+        }
+        #events:not(.overview) :is(.event-date, h2, p, .text) {
+          text-shadow:
+            0 1px 5px #001c15cc,
+            0 0 12px #001c15aa;
+        }
+        #rain {
+          --city-mask: radial-gradient(
+            ellipse 70% var(--city-radius) at 50% var(--city-center),
+            #0003 39%,
+            #0004 67%,
+            #0009 86%,
+            #000 111%
+          );
+          -webkit-mask-image: var(--city-mask);
+          mask-image: var(--city-mask);
         }
         #rain .fall {
           width: min(41vw, 22svh, 265px);
@@ -15663,13 +15688,6 @@
         );
       };
       const falls = [];
-      // Alternate across city boundaries, including cities with an even photo count.
-      let sequence = 0;
-      const firstPhoto = DATA.gallery.map((group) => {
-        const start = sequence;
-        sequence += group.rain.length;
-        return start;
-      });
       for (let i = 0; i < archive.length; i++) {
         const entry = archive[i],
           group = DATA.gallery[entry.group];
@@ -15702,8 +15720,6 @@
           el,
           side,
           loc: entry.group + offset,
-          streamSide: (firstPhoto[entry.group] + j) % 2 ? 1 : -1,
-          streamAt: entry.group + ((j + 0.5) / count - 0.5) * (count === 3 ? 1.16 : 1),
           speed: 0.96 + 0.04 * (i % 3),
           width: 1 + (((i * 5) % 7) - 3) * 0.03 - (count - 4) * 0.047,
         });
@@ -15750,53 +15766,23 @@
         }
         if (instant || ms - numberStart >= 740 + (eventNumbers.length - 1) * 65) numberStart = -1;
       }
-      // Keep the city text compact. The photos pass to either side of it.
-      let textCenter = 0.5,
-        textRadius = 0;
       function measureCityText({ el, wrap, copies }) {
         const story = el.querySelector(".story");
         const inner = story.querySelector(".copies");
         const cityHeight = max(...copies.slice(1).map((copy) => copy.offsetHeight));
         const inset = max(0, (inner.offsetHeight - cityHeight) / 2 - 6);
         el.style.setProperty("--city-inset", inset + "px");
+        // Position the soft mask on the text, independently of each photo's motion.
         const rect = story.getBoundingClientRect();
-        textCenter =
-          (rect.top - wrap.getBoundingClientRect().top + rect.height / 2) / wrap.offsetHeight;
-        textRadius = (rect.height / 2 - inset) / wrap.offsetHeight;
+        const center = rect.top - wrap.getBoundingClientRect().top + rect.height / 2;
+        el.style.setProperty("--city-center", center + "px");
+        el.style.setProperty("--city-radius", rect.height / 2 - inset + "px");
       }
-      function mobileRain(z, height) {
-        // Scroll position, not the active caption or its timer, drives every frame.
-        const tail = max(0, z - (DATA.gallery.length - 1));
-        const flow = z - tail + tail / (1 + 4 * tail);
-        for (const { el, i, streamAt, streamSide, speed, width } of falls) {
-          // Leave a little more time in view above and below the text.
-          const distance = (streamAt - flow) * speed;
-          const y = textCenter + 0.45 * distance + 0.17 * Math.tanh(4 * distance);
-          if (y < -0.13 || y > 1.13) {
-            el.style.visibility = "hidden";
-            continue;
-          }
-          const edge = smooth((abs(y - textCenter) - textRadius - 0.022) / 0.153);
-          const drift = 0.256 + 0.024 * sin(i * 3.7 + y * 4);
-          const x = 0.5 + streamSide * mix(0.53, drift, edge);
-          const scale = width * mix(0.47, 1, edge);
-          const tilt = streamSide * (y - 0.5) * 17 + 6 * sin(i * 2.3);
-          el.style.visibility = "visible";
-          el.style.opacity = (0.5 + edge * 0.5) * smooth((1.11 - y) / 0.15);
-          el.style.pointerEvents = edge > 0.5 ? "auto" : "none";
-          el.style.transform =
-            "translate3d(" +
-            W * x +
-            "px," +
-            height * y +
-            "px,0) translate(-50%,-50%) rotate(" +
-            tilt +
-            "deg) scale(" +
-            scale +
-            ")";
-        }
-      }
-      function rain(z) {
+      function rain(z, screenHeight) {
+        // Both layouts use the same scroll timeline, scale and rotation.
+        const portrait = mobile.matches;
+        const height = portrait ? screenHeight : H;
+        const spread = portrait ? 0.27 : 0.353;
         for (const { i, el, side, loc, speed, width } of falls) {
           const a = (z - loc) / (speed * 1.3) + 0.5;
           if (a < -0.14 || a > 1.12) {
@@ -15807,13 +15793,15 @@
           const u = clamp(a),
             fall = 0.64 * u + 0.36 * u * u;
           let x =
-            (0.5 + side * (0.353 + 0.033 * sin(i * 34.21))) * W +
+            (0.5 + side * (spread + 0.033 * sin(i * 34.21))) * W +
             sin(4.2 * a + i * 3.79) * W * 0.034;
-          let y = (-0.145 + 1.4 * fall) * H;
+          const y = (-0.145 + 1.4 * fall) * height;
           const alpha = smooth((a - 0.048) / 0.212) * smooth((0.924 - a) / 0.235);
-          const protection = smooth((0.46 - abs(y / H - 0.5)) / 0.22);
-          const limit = 0.343 * W;
-          if (abs(x - W / 2) < limit) x = mix(x, W / 2 + limit * side, protection);
+          if (!portrait) {
+            const protection = smooth((0.46 - abs(y / H - 0.5)) / 0.22);
+            const limit = 0.343 * W;
+            if (abs(x - W / 2) < limit) x = mix(x, W / 2 + limit * side, protection);
+          }
           const spin = side * (0.48 - a) * 27 + sin(i * 37) * 7;
           el.style.opacity = alpha;
           el.style.pointerEvents = alpha > 0.45 ? "auto" : "none";
@@ -15931,10 +15919,7 @@
             const blend = smooth((city - 0.32) / 0.53);
             photoField.style.opacity = blend;
             photoField.inert = near === 0;
-            if (blend) {
-              if (mobile.matches) mobileRain(city - 1, track.screen);
-              else rain(city - 1);
-            }
+            if (blend) rain(city - 1, track.screen);
           }
           if (el.id === "releases" && track.at !== near) {
             all(".versions button", el).forEach((b, index) => {
