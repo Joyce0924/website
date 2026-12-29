@@ -4854,25 +4854,6 @@
       .wall-lane > div {
         font-kerning: normal;
       }
-      #wall-privacy {
-        font-size: 13px;
-        text-align: center;
-        line-height: 1.45;
-        color: #aacebc;
-        position: absolute;
-        top: calc(100% + 9px);
-        left: 0;
-        width: 100%;
-        opacity: 0;
-        transition: opacity 0.2s;
-        pointer-events: none;
-      }
-      #wall-privacy:empty {
-        display: none;
-      }
-      #wall-status:empty + #wall-privacy {
-        opacity: 1;
-      }
       #wall-form input[readonly] {
         opacity: 0.84;
       }
@@ -4881,12 +4862,6 @@
       }
       #wall .wall-chip.mine {
         font-weight: 600;
-      }
-      @media (max-width: 660px) {
-        #wall-privacy {
-          font-size: 12px;
-          top: calc(100% + 6px);
-        }
       }
       #wall [hidden],
       #wall-reader [hidden] {
@@ -5125,22 +5100,13 @@
       #wall-count.near {
         opacity: 1;
       }
-      #wall-status,
-      #wall-privacy {
+      #wall-status {
         font-size: 13px;
         top: calc(100% + 6px);
         line-height: 1.3;
         text-shadow: 0 0 6px #042217;
       }
 
-      .wall-air #wall-privacy {
-        color: #d7eee2;
-        text-wrap: balance;
-        background: #03251ef2;
-        box-shadow: 0 0 12px 5px #03251ed9;
-        border-radius: 12px;
-        padding: 2px 5px;
-      }
       .wall-air .wall-lane:nth-child(4) {
         mask-image: linear-gradient(90deg, #000 10%, transparent 32% 68%, #000 90%);
       }
@@ -5505,8 +5471,7 @@
           gap: 6px;
           padding: 0 16px;
         }
-        #wall-status,
-        #wall-privacy {
+        #wall-status {
           font-size: 12px;
         }
         #wall-capture {
@@ -5921,8 +5886,7 @@
           width: 100%;
           height: auto;
         }
-        .wall-air #wall-status,
-        .wall-air #wall-privacy {
+        .wall-air #wall-status {
           font-size: 11px;
           line-height: 1.25;
         }
@@ -7702,6 +7666,102 @@
           font-size: 11px;
         }
       }
+      #wall-browse {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        font: inherit;
+        font-size: 0.91em;
+        letter-spacing: normal;
+        text-transform: none;
+        color: #d7eee2;
+        gap: 0.35em;
+        margin-left: 0.8em;
+      }
+      #wall-browse::after {
+        content: "↗";
+      }
+      #wall-browse:is(:hover, :focus-visible) {
+        color: var(--mint);
+        text-decoration: underline;
+      }
+      .wall-history > div,
+      .wall-history ~ details > div {
+        display: flex;
+        align-items: baseline;
+        gap: 1.2em;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--edge);
+        line-height: 1.55;
+        font-size: clamp(15px, 1.2vw, 18px);
+        overflow-wrap: anywhere;
+      }
+      .wall-history time {
+        flex: none;
+        font: 12px var(--mono);
+        color: var(--quiet);
+      }
+      .wall-history .wall-chip.voice {
+        height: 42px;
+        opacity: 1;
+        align-self: center;
+      }
+      .wall-history ~ details {
+        margin-top: 1.4em;
+        color: var(--quiet);
+      }
+      .wall-history ~ details summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--mint);
+      }
+      .wall-history + p:empty,
+      .wall-history ~ button[hidden] {
+        display: none;
+      }
+      #wall .wall-chip[data-origin="opening"] {
+        opacity: 0.54;
+      }
+      #wall .wall-chip[data-origin="opening"].soft {
+        opacity: 0.41;
+      }
+      #wall .wall-chip[data-origin="opening"]:hover {
+        opacity: 0.95;
+      }
+      #wall .wall-chip.real {
+        opacity: 0.83;
+      }
+      #wall .wall-chip.mine {
+        opacity: 1;
+      }
+      @media (max-width: 520px) {
+        .wall-history > div {
+          flex-direction: column;
+          gap: 4px;
+        }
+        .wall-history .wall-chip.voice {
+          align-self: flex-start;
+        }
+        #wall-browse {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 480px) {
+        #wall #wall-send[data-public] {
+          width: auto;
+          padding-inline: 12px;
+          flex-shrink: 0;
+        }
+        #wall #wall-send[data-public] svg {
+          display: none;
+        }
+        #wall #wall-send[data-public] span {
+          position: static;
+          clip-path: none;
+          height: auto;
+          width: auto;
+        }
+      }
     </style>
     <link rel="icon" href="/favicon.ico" />
     <script>
@@ -7830,7 +7890,11 @@
             ></span>
           </button>
           <div class="wall-letter">
-            <p class="eyeline" lang="zh-CN">社区留言墙</p>
+            <p class="eyeline" lang="zh-CN">
+              社区留言墙<button type="button" id="wall-browse" aria-haspopup="dialog">
+                全部留言
+              </button>
+            </p>
             <div class="wall-hello">
               <h2 id="wall-title" lang="zh-CN">亲爱的 <em>HAMi，</em></h2>
               <button type="button" id="wall-love" aria-label="和 HAMi 比心" title="和 HAMi 比心">
@@ -7902,7 +7966,7 @@
                 autocomplete="off"
                 enterkeyhint="send"
                 maxlength="120"
-                aria-describedby="wall-status wall-privacy"
+                aria-describedby="wall-status"
               />
               <div id="wall-capture" hidden>
                 <button type="button" id="wall-audition" aria-label="试听" title="试听"></button>
@@ -7913,7 +7977,7 @@
                 </button>
               </div>
               <output id="wall-count" aria-live="off" for="wall-note">0/60</output>
-              <button type="submit" id="wall-send" aria-describedby="wall-privacy">
+              <button type="submit" id="wall-send">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M21 3 14 21l-3-8-8-3Z" />
                   <path d="m11 13 10-10" /></svg
@@ -7922,7 +7986,6 @@
             </form>
             <input type="file" accept="audio/*" capture="user" id="wall-upload" hidden />
             <p id="wall-status" role="status"></p>
-            <p id="wall-privacy"></p>
           </div>
         </div>
       </section>
@@ -18004,7 +18067,8 @@
           );
         }
         const art = icons.map((_, i) => avatar(i));
-        const demos = [
+        // Curated greetings are display-only, never user submissions.
+        const openingNotes = [
           [
             ["Here’s to your first PR!", 1],
             ["祝 HAMi 社区越来越好！", 0, "accent"],
@@ -18013,7 +18077,6 @@
             ["愿每张卡都物尽其用", 2, "ice"],
             ["See you in Singapore!", 5],
             ["下次 Meetup 见！", 6],
-            ["Keep building together", 8, "soft"],
           ],
           [
             ["期待更多实战分享", 3, "soft"],
@@ -18023,48 +18086,45 @@
             ["新的一年，少排队，多跑模型", 1],
             ["GPU sharing for all", 4, "ice"],
             ["开源快乐！", 8],
-            ["Happy 2027!", 6, "soft"],
           ],
           [
             ["明年也要一起开源", 5],
             ["Keep sharing!", 0, "soft"],
             ["愿每个 PR 都有人回应", 8],
             ["Long live open source!", 1, "ice"],
-            ["下一站，社区见", 7],
             ["愿好点子都能落地", 6, "accent"],
             ["Stay curious!", 3],
-            ["谢谢每一位贡献者", 2, "soft"],
           ],
           [
             ["愿每次提问都有回应", 8],
             ["See you in 2027!", 4],
             ["期待下一次相聚", 1],
-            ["Keep building together", 5],
+            ["Keep building together", 8, "soft"],
             ["谢谢你们的耐心", 0],
             ["May the source be with you", 6],
             ["一起做有趣的事", 3],
-            ["下一次 Meetup 见", 2],
           ],
           [
-            ["谢谢每一位贡献者", 3],
-            ["Happy 2027!", 0],
-            ["明年也要一起开源", 2],
+            ["谢谢每一位贡献者", 2, "soft"],
+            ["Happy 2027!", 6, "soft"],
+            ["下一次 Meetup 见", 2],
             ["Good luck, HAMi!", 7],
             ["愿热爱长长久久", 1],
-            ["See you at KubeCon!", 4],
+            ["下一站，社区见", 7],
             ["新的一年，继续同行", 8],
-            ["Stay curious!", 5],
           ],
         ].map((row, j) =>
           row.map(([text, icon, tone = ""], i) => ({
             text,
             icon,
             tone,
-            id: "sample-" + j + "-" + i,
+            id: "opening-" + j + "-" + i,
           })),
         );
         function chip(note) {
           const el = document.createElement("div");
+          el.dataset.origin = note.real ? "visitor" : "opening";
+          el.dataset.message = note.id;
           el.className = "wall-chip " + (note.mine ? "mine" : note.real ? "real" : note.tone);
           if (note.seconds) {
             spoken(el, note);
@@ -18072,12 +18132,11 @@
           }
           if (note.real || note.icon % 3 === 0 || note.tone === "accent")
             el.innerHTML = art[note.icon];
-          el.dataset.message = note.id;
           const text = document.createElement("bdi");
           text.textContent = note.text;
           el.append(text);
-          el.title = note.text;
-          if (!note.real) el.setAttribute("aria-label", "示例留言，" + note.text);
+          el.title = note.real ? note.text : "HAMi · " + note.text;
+          if (!note.real) el.setAttribute("aria-label", "HAMi 开场寄语，" + note.text);
           if (note.real && note.text.length > 10) {
             el.tabIndex = 0;
             el.role = "button";
@@ -18161,7 +18220,9 @@
               let center =
                 w / 2 - c.offsetWidth / 2 + [-0.14, 0.037, -0.02, -0.08, 0.12][l.index] * w;
               while (center > 0) {
-                l.el.prepend(chip(demos[l.index][(8 - (l.el.children.length % 8)) % 8]));
+                const row = l.cycle;
+                const previous = (l.step - l.el.children.length - 1) % row.length;
+                l.el.prepend(chip(row[(row.length + previous) % row.length]));
                 center -= l.el.children[1].offsetLeft;
               }
               l.x = center;
@@ -18180,11 +18241,11 @@
         }
         function setCycle(l) {
           const real = notes.filter((_, i) => [1, 3, 0, 4][i % 4] === l.index);
-          const samples = demos[l.index];
+          const samples = openingNotes[l.index];
           const list = [];
-          for (let i = 0; i < Math.max(real.length, 8); i++) {
+          for (let i = 0; i < Math.max(real.length, samples.length); i++) {
             if (real[i]) list.push(real[i]);
-            if (i < 8 && (real.length < 6 || i % 3 === 1)) list.push(samples[i]);
+            if (samples[i] && (real.length < 6 || i % 3 === 1)) list.push(samples[i]);
           }
           l.cycle = list;
         }
@@ -18243,6 +18304,7 @@
             last = 0;
             return;
           }
+          if (wallNeedsLayout) showNewNotes();
           const dt = Math.min(0.2, (now - (last || now)) / 1000);
           last = now;
           if (!still() && !document.querySelector("dialog[open]")) {
@@ -18274,6 +18336,7 @@
           const note = {
             id,
             icon: mine.has(id) ? 0 : icon,
+            date: n.date,
             seconds: n.seconds || 0,
             text: [...(n.text || "")].slice(0, 60).join(""),
             real: true,
@@ -18381,10 +18444,12 @@
           channel = null,
           loaded = false;
         if (yearStats.enabled) {
-          get("privacy").textContent =
-            "仅年鉴管理员可查看留言。文字原文会发至管理员邮箱，语音仅限登录后播放。请勿填写个人信息。";
+          send.dataset.public = "true";
+          send.querySelector("span").textContent = "公开发布";
+          send.title = "文字和语音公开展示，文字同步发送至管理员邮箱。请勿留下个人信息。";
+          input.placeholder = "写下公开留言…";
           try {
-            gate(sessionStorage.getItem(storageKey + ".private.sent") === "1");
+            gate(sessionStorage.getItem(storageKey + ".public.sent") === "1");
           } catch {
             gate(false);
           }
@@ -18416,8 +18481,178 @@
             }
           });
         }
+        // Only public entries from the production endpoint may join the shared wall.
+        // Opening notes and local previews stay client-side and never unlock a download.
+        const feedEndpoint = "/.netlify/functions/yearbook-inbox?public=1";
+        let refreshTimer,
+          refreshRequest,
+          latestRequest,
+          wallNeedsLayout = false;
+        function showNewNotes() {
+          if (
+            !wallNeedsLayout ||
+            !active ||
+            playing ||
+            sending ||
+            recording ||
+            draft ||
+            drawer.open
+          )
+            return;
+          wallNeedsLayout = false;
+          arrange();
+        }
+        function publicPage(cursor, signal) {
+          const url = cursor
+            ? feedEndpoint + "&cursor=" + encodeURIComponent(cursor)
+            : feedEndpoint;
+          return fetch(url, {
+            signal,
+            credentials: "omit",
+            redirect: "error",
+            cache: "no-store",
+          }).then(async (response) => {
+            if (!response.ok) throw Error();
+            const page = await response.json();
+            if (!Array.isArray(page.notes)) throw Error();
+            return page;
+          });
+        }
+        function refreshWall() {
+          if (!active || document.hidden || refreshRequest) return;
+          const task = (refreshRequest = new AbortController());
+          const timeout = setTimeout(() => task.abort(), 12000);
+          latestRequest = publicPage(null, task.signal);
+          latestRequest
+            .then(({ notes: batch }) => {
+              if (refreshRequest !== task) return;
+              const incoming = batch.filter((n) => !pending.has(n.id) && !seen.has(n.id));
+              if (!incoming.length) return;
+              // Keep playback and in-progress submissions undisturbed while the feed updates.
+              const first = notes.length === 0;
+              for (const n of incoming) record(n);
+              if (
+                !first &&
+                !still() &&
+                !playing &&
+                !sending &&
+                !draft &&
+                !recording &&
+                !drawer.open
+              )
+                feature(notes[0], false);
+              else wallNeedsLayout = true;
+            })
+            .catch(() => {
+              /* Keep the current rotation during a network interruption. */
+            })
+            .finally(() => {
+              clearTimeout(timeout);
+              if (refreshRequest !== task) return;
+              refreshRequest = null;
+              latestRequest = null;
+              if (active && !document.hidden) refreshTimer = setTimeout(refreshWall, 30000);
+            });
+        }
+        const browse = get("browse");
+        browse.onclick = () => {
+          if (recording || waiting) return;
+          silence();
+          const list = document.createElement("div");
+          list.className = "wall-history";
+          const more = document.createElement("button");
+          more.className = "text";
+          const feedback = document.createElement("p");
+          feedback.role = "status";
+          const opening = document.createElement("details");
+          const label = document.createElement("summary");
+          label.textContent = CN ? "HAMi 开场寄语" : "Greetings from HAMi";
+          opening.append(label);
+          for (const item of openingNotes.flat()) {
+            const row = document.createElement("div");
+            row.textContent = item.text;
+            opening.append(row);
+          }
+          const entries = new Set();
+          function append(batch) {
+            for (const note of batch.slice().reverse()) {
+              if (entries.has(note.id)) continue;
+              entries.add(note.id);
+              const row = document.createElement("div");
+              if (note.date) {
+                const time = document.createElement("time");
+                time.textContent = note.date;
+                row.append(time);
+              }
+              if (note.seconds) row.append(chip({ ...note, real: true }));
+              else {
+                const text = document.createElement("bdi");
+                text.textContent = note.text;
+                row.append(text);
+              }
+              list.append(row);
+            }
+          }
+          let cursor = null,
+            closed = false;
+          let request;
+          async function load() {
+            const cancel = (request = new AbortController());
+            const timeout = setTimeout(() => cancel.abort(), 12000);
+            more.hidden = true;
+            feedback.textContent = CN ? "正在加载…" : "Loading…";
+            try {
+              const page = await (!cursor && latestRequest
+                ? latestRequest
+                : publicPage(cursor, cancel.signal));
+              if (closed) return;
+              append(page.notes);
+              feedback.textContent = "";
+              cursor = page.next;
+              more.textContent = CN ? "更早的留言" : "Older messages";
+              more.hidden = !cursor;
+            } catch {
+              if (closed) return;
+              feedback.textContent = CN
+                ? "暂时无法加载留言"
+                : "Messages are temporarily unavailable.";
+              more.textContent = CN ? "重试" : "Try again";
+              more.hidden = false;
+            } finally {
+              clearTimeout(timeout);
+            }
+            opening.open = !entries.size;
+          }
+          more.onclick = load;
+          delete drawer.dataset.index;
+          $("dtitle").textContent = browse.textContent;
+          $("inside").replaceChildren(list, feedback, more, opening);
+          $("inside").scrollTop = 0;
+          drawer.addEventListener(
+            "close",
+            () => {
+              closed = true;
+              request?.abort();
+              if (playing && list.contains(playing.el)) silence();
+            },
+            { once: true },
+          );
+          showDialog(drawer);
+          if (yearStats.enabled) load();
+          else {
+            more.hidden = true;
+            append(notes.slice().reverse());
+            opening.open = !entries.size;
+          }
+        };
+
         function connect() {
-          if (yearStats.enabled || local || !active || stream || document.hidden) return;
+          if (yearStats.enabled) {
+            clearTimeout(refreshTimer);
+            refreshWall();
+            return;
+          }
+          if (local || !active || stream || document.hidden) return;
           const s = (stream = new EventSource("/wall/events"));
           s.addEventListener("wall", (e) => {
             const n = JSON.parse(e.data);
@@ -18448,6 +18683,10 @@
           };
         }
         function disconnect() {
+          clearTimeout(refreshTimer);
+          refreshRequest?.abort();
+          refreshRequest = null;
+          latestRequest = null;
           if (stream) {
             stream.close();
             stream = null;
@@ -18482,11 +18721,11 @@
           const lang = yearStats.lang;
           const url =
             "/.netlify/functions/yearbook-inbox" +
-            (voice ? "?" + new URLSearchParams({ id, lang }) : "");
+            (voice ? "?" + new URLSearchParams({ id, lang, visibility: "public" }) : "");
           const r = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": voice ? "audio/wav" : "application/json" },
-            body: voice ? voice.blob : JSON.stringify({ text, id, lang }),
+            body: voice ? voice.blob : JSON.stringify({ text, id, lang, visibility: "public" }),
             credentials: "omit",
             redirect: "error",
             referrerPolicy: "strict-origin",
@@ -18545,7 +18784,7 @@
             if (local && !note.temporary)
               try {
                 sessionStorage.setItem(
-                  storageKey + (yearStats.enabled ? ".private.sent" : ".sent"),
+                  storageKey + (yearStats.enabled ? ".public.sent" : ".sent"),
                   "1",
                 );
               } catch {}
@@ -18683,12 +18922,32 @@
           const fail = () => {
             if (playing === obj) {
               silence();
+              if (drawer.open && drawer.contains(el)) {
+                $("inside").querySelector("[role=status]").textContent = CN
+                  ? "这段语音暂时无法播放。"
+                  : "Unable to play this recording.";
+                return;
+              }
               announcement("这段语音暂时无法播放。", true);
             }
           };
           try {
-            if (!n || local) {
-              const blob = n ? cache.get(n.id) || (await vault(n.id)) : draft?.blob;
+            if (!n || local || yearStats.enabled) {
+              let blob = n ? cache.get(n.id) : draft?.blob;
+              if (n && !blob) {
+                if (yearStats.enabled) {
+                  const url =
+                    feedEndpoint + "&" + new URLSearchParams({ voice: n.id, date: n.date });
+                  const response = await fetch(url, {
+                    credentials: "omit",
+                    redirect: "error",
+                    cache: "no-store",
+                    signal: AbortSignal.timeout(15000),
+                  });
+                  if (!response.ok) throw Error();
+                  blob = await response.blob();
+                } else blob = await vault(n.id);
+              }
               if (playing !== obj) return;
               if (!blob) throw Error();
               obj.url = URL.createObjectURL(blob);
@@ -18820,13 +19079,7 @@
             };
             waiting = false;
             showVoice("review");
-            announcement(
-              yearStats.enabled
-                ? "可先试听。发送后，只有年鉴管理员能登录收听。"
-                : "可先试听。预览录音仅保存在当前浏览器。",
-              false,
-              0,
-            );
+            announcement("");
           } catch (e) {
             if (token !== clipID) return;
             waiting = false;
