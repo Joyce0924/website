@@ -4867,6 +4867,9 @@
         transition: opacity 0.2s;
         pointer-events: none;
       }
+      #wall-privacy:empty {
+        display: none;
+      }
       #wall-status:empty + #wall-privacy {
         opacity: 1;
       }
@@ -7744,7 +7747,7 @@
           ><a href="#thanks">鸣谢</a><a href="#wall">留言墙</a>
         </nav>
         <div class="endnav">
-          <a id="language" href="/hami-website/2026/?v=hami-494722e7" lang="en" hreflang="en" aria-label="Switch to English"
+          <a id="language" href="/hami-website/2026/?v=hami-2cfd3fdf" lang="en" hreflang="en" aria-label="Switch to English"
             >EN</a
           ><button data-wrap class="pill compact">个人年度报告 <i data-icon="go"></i></button
           ><button id="menu" aria-label="浏览章节" aria-expanded="false">
@@ -7919,7 +7922,7 @@
             </form>
             <input type="file" accept="audio/*" capture="user" id="wall-upload" hidden />
             <p id="wall-status" role="status"></p>
-            <p id="wall-privacy">预览留言仅保存在当前浏览器。</p>
+            <p id="wall-privacy"></p>
           </div>
         </div>
       </section>
