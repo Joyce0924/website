@@ -1,9 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
-import { prefersReducedMotion } from "@docusaurus/theme-common";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
+import { faGithub } from "@fortawesome/free-brands-svg-icons";
+import {
+  faArrowRight,
+  faArrowUpRightFromSquare,
+  faChevronLeft,
+  faChevronRight,
+  faPause,
+  faPlay,
+} from "@fortawesome/free-solid-svg-icons";
 import styles from "./HeroCarousel.module.css";
+
+const SLIDE_MS = 4000;
 
 // Keep the homepage buildable when the manifest or the entire yearbook is removed.
 const manifests = require.context("../../static", true, /^\.\/2026\/banner\.json$/);
@@ -14,97 +23,149 @@ const isText = (value) => typeof value === "string" && value.trim().length > 0;
 const isSitePath = (value) => typeof value === "string" && /^\/(?!\/)[^\s\\]+$/.test(value);
 
 function isValidBanner(banner) {
-  const { href, image, photos = [], title, name, eyebrow, cta } = banner ?? {};
+  const { href, image, title, name, eyebrow, cta, description, wrapped } = banner ?? {};
   return (
-    [title, name, eyebrow, cta].every(isText) &&
+    [title, name, eyebrow, cta, description, wrapped].every(isText) &&
     isSitePath(href) &&
-    isSitePath(image) &&
-    Array.isArray(photos) &&
-    photos.length <= 2 &&
-    photos.every(isSitePath)
+    isSitePath(image)
   );
 }
 
 export default function HeroCarousel({ className, children }) {
   const { i18n } = useDocusaurusContext();
   const banner = banners?.[i18n.currentLocale];
-  if (!isValidBanner(banner)) return <div className={className}>{children}</div>;
+  if (!isValidBanner(banner)) return <section className={className}>{children}</section>;
   return (
-    <RotatingHero className={className} banner={banner}>
+    <RotatingHero
+      key={banner.href}
+      className={className}
+      banner={banner}
+      zh={i18n.currentLocale === "zh"}
+    >
       {children}
     </RotatingHero>
   );
 }
 
-function RotatingHero({ className, banner, children }) {
+function RotatingHero({ className, banner, zh, children }) {
   const art = useRef(null);
-  const [ready, setReady] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const touch = useRef(null);
+  const [failed, setFailed] = useState(false);
+  const [yearbook, setYearbook] = useState(true);
+  const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  const flip = () => setYearbook((current) => !current);
 
   useEffect(() => {
-    // decode() also handles images already loaded before hydration.
-    const images = Array.from(art.current.querySelectorAll("img"));
-    Promise.all(images.map((image) => image.decode()))
-      .then(() => setReady(true))
-      .catch(() => setReady(false));
+    // An image can finish loading (or fail) before hydration.
+    if (art.current.complete && !art.current.naturalWidth) setFailed(true);
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPaused(motion.matches);
+    update();
+    motion.addEventListener("change", update);
+    return () => motion.removeEventListener("change", update);
   }, []);
 
   useEffect(() => {
-    if (!ready || hovered || focused) return;
-    // Give a manually selected slide a full interval before switching again.
-    const timer = window.setInterval(() => {
-      if (!prefersReducedMotion()) setActiveIndex(1 - activeIndex);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, [ready, hovered, focused, activeIndex]);
+    if (failed || paused || hovered || focused) return;
+    const timer = window.setTimeout(flip, SLIDE_MS);
+    return () => window.clearTimeout(timer);
+  }, [failed, paused, hovered, focused, yearbook]);
+
+  if (failed) return <section className={className}>{children}</section>;
+
+  function onTouchEnd(event) {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const end = event.changedTouches[0];
+    const dx = Math.abs(end.clientX - start.clientX);
+    const dy = Math.abs(end.clientY - start.clientY);
+    if (dx > 42 && dx > dy * 1.35) flip();
+  }
+
+  const pauseLabel = zh ? "暂停播放" : "Pause";
+  const playLabel = zh ? "播放" : "Play";
 
   return (
-    <div
+    <section
       className={styles.carousel}
+      aria-label="HAMi"
+      onPointerEnter={(event) => setHovered(event.pointerType === "mouse")}
+      onPointerLeave={() => setHovered(false)}
       onFocus={(event) => setFocused(event.target.matches(":focus-visible"))}
       onBlur={() => setFocused(false)}
+      onTouchStart={(event) => {
+        touch.current = event.touches.length === 1 ? event.touches[0] : null;
+      }}
+      onTouchEnd={onTouchEnd}
     >
-      <div className={`${className} ${styles.slide}`} inert={activeIndex !== 0}>
+      <div className={styles.banner} inert={!yearbook}>
+        <div className={styles.inner}>
+          <div className={styles.copy}>
+            <div className={styles.eyebrow}>{banner.eyebrow}</div>
+            <h2>
+              <span>{banner.title}</span> {banner.name}
+            </h2>
+            <p>{banner.description}</p>
+            <div className={styles.links}>
+              <a href={banner.href}>
+                {banner.cta} <FontAwesomeIcon icon={faArrowRight} />
+              </a>
+              <a href={banner.href + "#wrapped"}>
+                <FontAwesomeIcon icon={faGithub} />
+                {banner.wrapped} <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
+              </a>
+            </div>
+          </div>
+          <img
+            ref={art}
+            className={styles.art}
+            src={banner.image}
+            alt=""
+            width="1302"
+            height="1300"
+            onError={() => setFailed(true)}
+          />
+        </div>
+      </div>
+      <div className={className + " " + styles.product} inert={yearbook}>
         {children}
       </div>
-      {ready && (
-        <div className={styles.controls}>
-          {["HAMi", banner.name].map((label, index) => (
-            <button
-              key={index}
-              type="button"
-              aria-label={label}
-              aria-current={index === activeIndex}
-              onClick={() => setActiveIndex(index)}
-            />
-          ))}
-        </div>
-      )}
-      <a
-        className={styles.banner}
-        href={banner.href}
-        inert={activeIndex !== 1}
-        onPointerEnter={(event) => setHovered(event.pointerType === "mouse")}
-        onPointerLeave={() => setHovered(false)}
+      <div
+        className={styles.controls}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            flip();
+          }
+        }}
       >
-        <div className={styles.copy}>
-          <div className={styles.eyebrow}>{banner.eyebrow}</div>
-          <h2>
-            <span>{banner.title}</span> {banner.name}
-          </h2>
-          <span className="button button--primary">
-            {banner.cta} <FontAwesomeIcon icon={faArrowRight} />
-          </span>
-        </div>
-        <div className={styles.art} ref={art}>
-          {banner.photos?.map((src, index) => (
-            <img key={index} className={styles.photo} src={src} alt="" fetchPriority="low" />
-          ))}
-          <img className={styles.mascot} src={banner.image} alt="" fetchPriority="low" />
-        </div>
-      </a>
-    </div>
+        <button type="button" aria-label={zh ? "上一页" : "Previous page"} onClick={flip}>
+          <FontAwesomeIcon icon={faChevronLeft} />
+        </button>
+        {[banner.name, "HAMi"].map((label, index) => (
+          <button
+            key={index}
+            type="button"
+            className={styles.indicator}
+            aria-label={label}
+            aria-current={yearbook === (index === 0)}
+            onClick={() => setYearbook(index === 0)}
+          />
+        ))}
+        <button
+          type="button"
+          aria-label={paused ? playLabel : pauseLabel}
+          onClick={() => setPaused(!paused)}
+        >
+          <FontAwesomeIcon icon={paused ? faPlay : faPause} />
+        </button>
+        <button type="button" aria-label={zh ? "下一页" : "Next page"} onClick={flip}>
+          <FontAwesomeIcon icon={faChevronRight} />
+        </button>
+      </div>
+    </section>
   );
 }

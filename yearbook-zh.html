@@ -3,5 +3,4 @@ layout: null
 permalink: /2026/zh.html
 ---
 {% capture yearbook %}{% include_relative static/2026/zh.html %}{% endcapture %}
-{% assign yearbook = yearbook | replace_first: 'id="speech"', 'id="speech" style="width: max-content; white-space: nowrap"' %}
 {{ yearbook | replace: 'href="/2026/"', 'href="./"' }}

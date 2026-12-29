@@ -266,7 +266,7 @@ export default function Home() {
       }
     >
       <main>
-        <section className={clsx(styles.hero, "hami-shell-bg")}>
+        <HeroCarousel className={clsx(styles.hero, "hami-shell-bg")}>
           <div className={styles.heroContainer}>
             <div className={styles.heroContent}>
               <div>
@@ -325,7 +325,7 @@ export default function Home() {
                   </Link>
                 </div>
               </div>
-              <HeroCarousel className={styles.heroVisual}>
+              <div className={styles.heroVisual}>
                 <div
                   className={styles.ecosystemDiagram}
                   role="img"
@@ -483,10 +483,10 @@ export default function Home() {
                     </section>
                   </div>
                 </div>
-              </HeroCarousel>
+              </div>
             </div>
           </div>
-        </section>
+        </HeroCarousel>
 
         <section ref={addRevealRef} className={clsx(styles.cncfSection, styles.reveal)}>
           <div className="container">

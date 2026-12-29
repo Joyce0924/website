@@ -58,3 +58,6 @@
     for = "/.well-known/agent-skills/hami-docs/SKILL.md"
     [headers.values]
         Content-Type = "text/markdown; charset=utf-8"
+
+[functions."yearbook-admin"]
+    included_files = ["netlify/lib/yearbook-dashboard.html"]

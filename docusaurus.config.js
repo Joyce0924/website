@@ -219,6 +219,7 @@ const config = {
     },
   ],
   plugins: [
+    require.resolve("./scripts/yearbook-assets"),
     [
       localizedBlogPlugin,
       {
