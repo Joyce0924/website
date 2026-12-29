@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>HAMi 2026 社区年鉴数据</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #092f27;
+        --muted: #516e63;
+        --line: #dae6dd;
+        --mint: #bffc91;
+        --green: #006e51;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #f3f6ef;
+        font:
+          15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "PingFang SC",
+          "Microsoft YaHei",
+          system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(23px, 3.1vw, 37px);
+        letter-spacing: -0.03em;
+        font-weight: 650;
+        margin: 12px 0 21px;
+      }
+      h2 {
+        font-size: 17px;
+        letter-spacing: 0.01em;
+        font-weight: 650;
+      }
+      button,
+      select,
+      input,
+      a {
+        font: inherit;
+        font-size: 14px;
+        color: inherit;
+      }
+      button,
+      input,
+      select {
+        min-height: 40px;
+        border: 1px solid #d5e2d8;
+        background: white;
+        border-radius: 10px;
+        padding: 7px 13px;
+      }
+      select {
+        padding-right: 8px;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:hover:not(:disabled),
+      select:hover,
+      input:hover {
+        border-color: #5aa890;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #2cb68c;
+        outline-offset: 3px;
+      }
+      button {
+        font-weight: 550;
+      }
+      .primary {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+        padding-inline: 23px;
+      }
+      .primary:hover:not(:disabled) {
+        background: #075942;
+      }
+      .wrap {
+        width: min(1200px, 91%);
+        margin: auto;
+      }
+      header {
+        background:
+          radial-gradient(ellipse at 93% 110%, #22845f 0%, transparent 54%),
+          linear-gradient(115deg, #031f1a, #064338);
+        color: #fbfff5;
+        position: relative;
+        isolation: isolate;
+      }
+      header:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: radial-gradient(circle, #d2ff9b66 1px, transparent 1.6px) 0 0/11px 11px;
+        mask-image: linear-gradient(115deg, transparent 50%, black 92%);
+        opacity: 0.5;
+      }
+      header .wrap {
+        padding-top: 22px;
+      }
+      header button {
+        background: transparent;
+        border: none;
+      }
+      .flex {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .group {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .eyebrow {
+        font:
+          600 11px/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.13em;
+        color: #c8fcae;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .icon {
+        height: 17px;
+        width: 17px;
+        vertical-align: -3px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #logout {
+        border: 1px solid #c6f7e140;
+        background: #062b2494;
+        font-size: 13px;
+        min-height: 34px;
+        border-radius: 100px;
+      }
+      nav {
+        display: flex;
+        gap: 28px;
+      }
+      nav button {
+        border-radius: 0;
+        color: #c0dbd1;
+        padding: 10px 2px 14px;
+        font-size: 16px;
+        border-bottom: 3px solid transparent;
+      }
+      nav button[aria-pressed="true"] {
+        border-color: var(--mint);
+        color: var(--mint);
+      }
+      main {
+        padding: 24px 0 50px;
+      }
+      .small,
+      .hint,
+      small {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .quick {
+        display: flex;
+        background: #e2ebe1;
+        padding: 3px;
+        border-radius: 11px;
+      }
+      .quick button {
+        background: none;
+        color: var(--muted);
+        min-height: 34px;
+        border: 0;
+        padding: 5px 15px;
+        border-radius: 8px;
+      }
+      .quick button[aria-pressed="true"] {
+        background: white;
+        box-shadow: 0 2px 6px #0d322214;
+        color: var(--green);
+        font-weight: 650;
+      }
+      input[type="date"] {
+        padding-inline: 10px;
+        min-width: 0;
+        max-width: 100%;
+        height: 40px;
+      }
+      #filters {
+        margin-top: 14px;
+      }
+      #filters select,
+      #export {
+        min-height: 36px;
+        font-size: 13px;
+      }
+      #export {
+        color: var(--green);
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      #notice {
+        padding: 12px 15px;
+        border-radius: 12px;
+        background: #fff;
+        border: 1px solid var(--line);
+        margin-top: 16px;
+      }
+      #notice.error {
+        color: #963818;
+        background: #fff6ed;
+        border-color: #edd6c8;
+      }
+      #notice a {
+        margin-left: 12px;
+      }
+      .cards,
+      .details,
+      .figures {
+        display: grid;
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .cards {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .box {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        min-width: 0;
+        padding: 22px;
+        box-shadow: 0 3px 9px #14372203;
+      }
+      .stat {
+        padding: 19px 20px;
+      }
+      .stat div {
+        color: var(--muted);
+        font-weight: 550;
+        gap: 6px;
+      }
+      .stat strong {
+        display: block;
+        margin: 9px 0 6px;
+        line-height: 1.13;
+        font-size: clamp(28px, 2.9vw, 40px);
+        font-weight: 650;
+        letter-spacing: -0.035em;
+        overflow-wrap: anywhere;
+      }
+      .stat:first-child {
+        background: linear-gradient(120deg, #013d31, #0b6950);
+        border-color: #09513f;
+        color: var(--mint);
+      }
+      .stat:first-child div,
+      .stat:first-child small {
+        color: #e6ffe9;
+      }
+      .figures {
+        grid-template-columns: minmax(0, 1.7fr) minmax(335px, 1fr);
+      }
+      .figures select {
+        font-size: 13px;
+        min-height: 34px;
+        padding: 4px 8px;
+        max-width: 65%;
+      }
+      #plot {
+        margin-top: 10px;
+        position: relative;
+      }
+      #plot svg {
+        display: block;
+        width: 100%;
+        height: 244px;
+        overflow: visible;
+        touch-action: pan-y;
+      }
+      #plot text {
+        font: 11px system-ui;
+        fill: var(--muted);
+      }
+      #point {
+        font-weight: 600;
+        color: var(--green);
+        min-height: 22px;
+      }
+      #reach {
+        margin: 18px 0;
+      }
+      .reach {
+        display: grid;
+        grid-template-columns: 22px 109px minmax(35px, 1fr) auto;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        margin-top: 14px;
+      }
+      .reach span:first-child {
+        color: #729083;
+        font:
+          12px ui-monospace,
+          monospace;
+      }
+      .track {
+        height: 8px;
+        overflow: hidden;
+        border-radius: 9px;
+        background: #eaf2eb;
+      }
+      .fill {
+        height: 100%;
+        border-radius: 9px;
+        background: linear-gradient(90deg, #179870, #80de96);
+      }
+      .reach b {
+        min-width: 35px;
+        text-align: right;
+      }
+      .details {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .detail h2 {
+        margin-bottom: 11px;
+      }
+      .detail .flex {
+        padding: 9px 0;
+        border-top: 1px solid #eaf0e9;
+        font-size: 14px;
+      }
+      .detail span {
+        color: #405e55;
+      }
+      .hint {
+        margin-top: 14px;
+        line-height: 1.75;
+      }
+      #letters {
+        margin-top: 18px;
+      }
+      article {
+        display: grid;
+        grid-template-columns: 215px minmax(0, 1fr);
+        gap: 14px;
+        padding: 19px 0;
+        border-top: 1px solid var(--line);
+      }
+      article p {
+        overflow-wrap: anywhere;
+        font-size: 16px;
+        white-space: pre-wrap;
+      }
+      article small {
+        display: block;
+        margin-top: 4px;
+      }
+      article button {
+        background: #e2f9e9;
+        color: var(--green);
+        border-color: #c8edd7;
+      }
+      audio {
+        display: block;
+        max-width: 100%;
+        height: 42px;
+      }
+      #messages {
+        margin-top: 18px;
+      }
+      #more {
+        display: block;
+        margin: 12px auto 0;
+        padding-inline: 32px;
+      }
+      @media (max-width: 980px) {
+        .wrap {
+          width: 94%;
+        }
+        .cards,
+        .details,
+        .figures {
+          gap: 10px;
+        }
+        .stat {
+          padding: 16px 13px;
+        }
+        .stat div {
+          font-size: 14px;
+        }
+        .stat small {
+          font-size: 12px;
+        }
+        .figures {
+          grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr);
+        }
+        .box:not(.stat) {
+          padding: 17px;
+        }
+      }
+      @media (max-width: 800px) {
+        .cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .stat:first-child {
+          grid-column: 1/-1;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+        .stat:first-child strong {
+          margin: 0;
+          order: 2;
+        }
+        .stat:first-child small {
+          margin-right: auto;
+        }
+        .details,
+        .figures {
+          grid-template-columns: 1fr;
+        }
+        #filters {
+          gap: 10px;
+        }
+        article {
+          grid-template-columns: 1fr;
+          gap: 9px;
+        }
+        article small {
+          display: inline;
+          margin-left: 10px;
+        }
+      }
+      @media (max-width: 560px) {
+        .wrap {
+          width: 92%;
+        }
+        header .wrap {
+          padding-top: 16px;
+        }
+        .eyebrow {
+          font-size: 10px;
+          letter-spacing: 0.09em;
+        }
+        main {
+          padding: 16px 0 28px;
+        }
+        #dates {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr) auto;
+          gap: 6px;
+          width: 100%;
+        }
+        input[type="date"] {
+          font-size: 13px;
+          padding-inline: 3px;
+          width: 100%;
+        }
+        .primary {
+          padding-inline: 12px;
+        }
+        .quick {
+          width: 100%;
+        }
+        .quick button {
+          flex: 1;
+        }
+        #filters select,
+        #export {
+          font-size: 13px;
+          padding-inline: 7px;
+        }
+        #filters .group {
+          gap: 6px;
+        }
+        .stat:first-child small {
+          font-size: 11px;
+        }
+        .reach {
+          grid-template-columns: 18px 98px minmax(30px, 1fr) auto;
+          font-size: 13px;
+        }
+        #status {
+          width: 100%;
+          font-size: 12px;
+        }
+        nav button {
+          padding-bottom: 10px;
+        }
+      }
+      @media (max-width: 370px) {
+        #dates {
+          grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr);
+        }
+        .primary {
+          grid-column: 1/-1;
+        }
+        .stat:first-child small {
+          display: none;
+        }
+        .stat div {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="flex">
+          <span class="eyebrow"
+            ><svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+              <rect x="5" y="10" width="14" height="11" rx="3" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" /></svg
+            >YEARBOOK · 管理员专页</span
+          ><button id="logout">退出登录</button>
+        </div>
+        <h1>HAMi 2026 社区年鉴数据</h1>
+        <nav aria-label="查看内容">
+          <button id="overviewTab" aria-pressed="true" aria-controls="overview">概览</button
+          ><button id="lettersTab" aria-pressed="false" aria-controls="letters">访客留言</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <form id="query" class="flex">
+        <div class="quick">
+          <button type="button" data-days="0">今日</button
+          ><button type="button" data-days="1">昨日</button
+          ><button type="button" data-days="7">近 7 天</button>
+        </div>
+        <div class="group" id="dates">
+          <input type="date" id="from" aria-label="起始日期" required /><span class="small">至</span
+          ><input type="date" id="to" aria-label="结束日期" required /><button
+            type="submit"
+            class="primary"
+          >
+            查询
+          </button>
+        </div>
+      </form>
+      <div id="filters" class="flex">
+        <div id="status" class="small">北京时间 · 最多查询 31 天</div>
+        <div class="group">
+          <select aria-label="语言" id="lang">
+            <option value="">全部语言</option>
+            <option value="zh">中文</option>
+            <option value="en">英文</option>
+          </select>
+          <select aria-label="设备" id="device">
+            <option value="">全部设备</option>
+            <option value="mobile">移动端</option>
+            <option value="desktop">电脑端</option>
+          </select>
+          <button id="export" disabled>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+            ><span id="exportLabel">导出 CSV</span>
+          </button>
+        </div>
+      </div>
+      <div id="notice" role="status" hidden></div>
+      <section id="overview" hidden>
+        <div class="cards" id="cards"></div>
+        <div class="figures">
+          <div class="box">
+            <div class="flex">
+              <h2>每日趋势</h2>
+              <select id="metric" aria-label="趋势指标"></select>
+            </div>
+            <div id="plot"></div>
+            <div class="small" id="point" aria-live="polite"></div>
+          </div>
+          <div class="box">
+            <div class="flex">
+              <h2>章节触达</h2>
+              <span class="small">访问次数</span>
+            </div>
+            <div id="reach"></div>
+            <p class="small">章节停留满 1 秒计入，同一次访问每章只计一次。</p>
+          </div>
+        </div>
+        <div class="details" id="details"></div>
+        <p class="hint">
+          访问量按页面打开次数统计，同一人多次打开会重复计数。互动量累计导航、内容浏览、留言和翻页等操作。查看报告按提交查询统计，成功生成的报告另计。下载量记录网页发起的下载操作，无法确认文件是否保存到设备。称号图和长图均含
+          ZIP 内的图片。
+        </p>
+      </section>
+      <section id="letters" class="box" hidden>
+        <div class="flex">
+          <h2>访客留言</h2>
+          <span class="small" id="letterCount"></span>
+        </div>
+        <p class="hint">仅管理员可见。点击播放可收听语音，导出仅包含已加载的文字和语音时长。</p>
+        <div id="messages"></div>
+        <button id="more" hidden>加载更多</button>
+      </section>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const api = "/.netlify/functions/yearbook-";
+      const day = 86400000;
+      const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+      const clock = (ms) => new Date(ms + 8 * 3600000).toISOString().slice(0, 19).replace("T", " ");
+      const num = (n) => n.toLocaleString("zh-CN");
+      function el(tag, text, cls) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (cls) node.className = cls;
+        return node;
+      }
+      const sections = [
+        "社区成员",
+        "代码与协作",
+        "版本发布",
+        "生态与设备支持",
+        "社区活动",
+        "社区里程碑",
+        "鸣谢",
+      ];
+      const reachKeys = sections.map((_, i) => "reach_0" + (i + 1));
+      const interactions = {
+        nav: "章节导航",
+        panel: "查看详情",
+        photo: "浏览照片",
+        slide: "切换内容",
+        chart: "操作图表",
+        title_replay: "重播称号场景",
+        wall_like: "点赞",
+        wall_message: "提交留言",
+        book_open: "打开社区观察",
+        book_page: "社区观察翻页",
+      };
+      const reports = {
+        engaged: "有互动的访问",
+        report_open: "打开报告入口",
+        report_submit: "查看报告（提交查询）",
+        report_success: "成功生成报告",
+      };
+      const downloads = {
+        pdf_download: "社区观察 PDF",
+        image_generated: "生成图片（张）",
+        image_download: "单张图片下载",
+        zip_download: "下载 ZIP",
+        zip_images: "ZIP 内图片（张）",
+        title_download: "称号图（张）",
+        long_download: "完整长图（张）",
+      };
+      const cards = {
+        page_view: ["访问量", "页面打开次数"],
+        actions: ["互动量", "10 类互动操作"],
+        report_submit: ["查看报告", "提交查询次数"],
+        downloads: ["下载量", "PDF、单图及 ZIP"],
+        images: ["下载图片（张）", "单图和包内图片总张数"],
+      };
+      const groups = [
+        ["互动明细", interactions],
+        ["访问与个人报告", reports],
+        ["下载与图片", downloads],
+      ];
+      const labels = {
+        ...Object.fromEntries(Object.entries(cards).map(([k, v]) => [k, v[0]])),
+        ...interactions,
+        ...reports,
+        ...downloads,
+        ...Object.fromEntries(reachKeys.map((key, i) => [key, sections[i] + "触达"])),
+      };
+      const keys = Object.keys(labels);
+      for (const key of keys) $("metric").add(new Option(cards[key]?.[0] || labels[key], key));
+      const sum = (r, list) => list.reduce((n, key) => n + r[key], 0);
+      function derive(r) {
+        r.actions = sum(r, Object.keys(interactions));
+        r.downloads = r.pdf_download + r.image_download + r.zip_download;
+        r.images = r.image_download + r.zip_images;
+        return r;
+      }
+      const blank = () => Object.fromEntries(keys.map((k) => [k, 0]));
+      let inbox = false,
+        raw = [],
+        daily = [],
+        range,
+        letters = [],
+        cursor = null,
+        request,
+        voice,
+        voiceURL,
+        ready = false,
+        expired = false;
+      function notice(text, error = false) {
+        const n = $("notice");
+        n.hidden = !text;
+        n.className = error ? "error" : "";
+        n.textContent = text;
+      }
+      function stopVoice() {
+        voice?.abort();
+        voice = null;
+        document.querySelectorAll("audio").forEach((a) => {
+          a.pause();
+          a.remove();
+        });
+        document.querySelectorAll(".play").forEach((btn) => {
+          btn.hidden = false;
+          btn.disabled = false;
+        });
+        if (voiceURL) URL.revokeObjectURL(voiceURL);
+        voiceURL = null;
+      }
+      function clear() {
+        stopVoice();
+        $("overview").hidden = $("letters").hidden = true;
+        $("export").disabled = true;
+        $("status").textContent = "北京时间 · 最多查询 31 天";
+        for (const id of ["cards", "plot", "point", "reach", "details", "messages", "letterCount"])
+          $(id).replaceChildren();
+        raw = [];
+        daily = [];
+        letters = [];
+        cursor = null;
+        ready = false;
+      }
+      function unauthorized() {
+        expired = true;
+        request?.abort();
+        clear();
+        notice("登录已失效，请重新登录。", true);
+        const link = el("a", "使用 GitHub 登录");
+        link.href = api + "admin/login";
+        $("notice").append(link);
+        document
+          .querySelectorAll("main button,main input,main select,nav button")
+          .forEach((b) => (b.disabled = true));
+      }
+      async function read(path, parameters, signal, audio = false) {
+        const res = await fetch(api + path + "?" + new URLSearchParams(parameters), {
+          credentials: "same-origin",
+          cache: "no-store",
+          redirect: "error",
+          signal,
+        });
+        if (res.status === 401 || res.status === 403) {
+          unauthorized();
+          throw Error();
+        }
+        if (!res.ok) throw Error(res.status === 429 ? "rate" : "http");
+        if (audio) {
+          if (!res.headers.get("content-type")?.startsWith("audio/wav")) throw Error();
+          return res.blob();
+        }
+        const data = await res.json();
+        if (!Array.isArray(data.rows)) throw Error();
+        return data;
+      }
+      function updateStats() {
+        if (!ready || inbox) return;
+        const byDay = new Map();
+        for (let ms = Date.parse(range.from); ms <= Date.parse(range.to); ms += day)
+          byDay.set(iso(ms), blank());
+        const totals = blank();
+        for (const row of raw) {
+          if (
+            ($("lang").value && row.lang !== $("lang").value) ||
+            ($("device").value && row.device !== $("device").value)
+          )
+            continue;
+          const r = byDay.get(row.date);
+          if (!r) continue;
+          for (const key of keys) {
+            const n = row.counts[key];
+            if (Number.isSafeInteger(n) && n > 0) {
+              r[key] += n;
+              totals[key] += n;
+            }
+          }
+        }
+        derive(totals);
+        daily = Array.from(byDay, ([date, r]) => ({ date, ...derive(r) }));
+        notice(keys.some((k) => totals[k]) ? "" : "当前日期和筛选条件下暂无数据。");
+        $("cards").replaceChildren();
+        for (const [key, [label, hint]] of Object.entries(cards)) {
+          const card = el("div", undefined, "box stat");
+          card.append(el("div", label), el("strong", num(totals[key])), el("small", hint));
+          $("cards").append(card);
+        }
+        $("reach").replaceChildren();
+        const peak = Math.max(1, ...reachKeys.map((k) => totals[k]));
+        reachKeys.forEach((key, i) => {
+          const row = el("div", undefined, "reach"),
+            bar = el("div", undefined, "track"),
+            fill = el("div", undefined, "fill");
+          fill.style.width = (totals[key] * 100) / peak + "%";
+          bar.append(fill);
+          row.append(
+            el("span", "0" + (i + 1)),
+            el("span", sections[i]),
+            bar,
+            el("b", num(totals[key])),
+          );
+          $("reach").append(row);
+        });
+        $("details").replaceChildren();
+        for (const [title, metrics] of groups) {
+          const box = el("div", undefined, "box detail");
+          box.append(el("h2", title));
+          for (const [k, title] of Object.entries(metrics)) {
+            const row = el("div", undefined, "flex");
+            row.append(el("span", title), el("b", num(totals[k])));
+            box.append(row);
+          }
+          $("details").append(box);
+        }
+        draw();
+      }
+      function draw() {
+        const host = $("plot"),
+          width = host.clientWidth;
+        if (!ready || inbox || !daily.length || !width) return;
+        const key = $("metric").value,
+          values = daily.map((r) => r[key]);
+        const ceiling = Math.max(4, Math.ceil(Math.max(...values) / 4) * 4);
+        const left = Math.min(82, num(ceiling).length * 7 + 13),
+          right = width - 21;
+        const x = (i) =>
+          daily.length === 1
+            ? (left + right) / 2
+            : left + (i * (right - left)) / (daily.length - 1);
+        const y = (i) => 209 - (187 * values[i]) / ceiling;
+        function svg(tag, attrs, parent) {
+          const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+          parent.append(n);
+          return n;
+        }
+        host.replaceChildren();
+        const s = svg(
+          "svg",
+          {
+            viewBox: "0 0 " + width + " 244",
+            role: "img",
+            "aria-label": daily.map((r, i) => r.date + " " + num(values[i])).join("，"),
+          },
+          host,
+        );
+        for (let i = 0; i <= 4; i++) {
+          const pos = 209 - (i * 187) / 4;
+          svg(
+            "line",
+            { x1: left, x2: right, y1: pos, y2: pos, stroke: "#e4ece4", "stroke-dasharray": "3 3" },
+            s,
+          );
+          svg("text", { x: left - 10, y: pos + 4, "text-anchor": "end" }, s).textContent = num(
+            (ceiling * i) / 4,
+          );
+        }
+        const ticks = Math.max(1, Math.min(daily.length - 1, Math.floor((right - left) / 50)));
+        for (let t = 0; t <= (daily.length === 1 ? 0 : ticks); t++) {
+          const i = Math.round((t * (daily.length - 1)) / ticks);
+          svg("text", { x: x(i), y: 233, "text-anchor": "middle" }, s).textContent = daily[i].date
+            .slice(5)
+            .replace("-", "/");
+        }
+        const coords = values.map((_, i) => x(i) + "," + y(i)).join(" ");
+        const gradient = svg(
+          "linearGradient",
+          { id: "fade", x1: 0, y1: 0, x2: 0, y2: 1 },
+          svg("defs", {}, s),
+        );
+        svg("stop", { offset: "0%", "stop-color": "#77e49b", "stop-opacity": 0.45 }, gradient);
+        svg("stop", { offset: "100%", "stop-color": "#77e49b", "stop-opacity": 0.05 }, gradient);
+        svg(
+          "polygon",
+          { points: left + ",209 " + coords + " " + right + ",209", fill: "url(#fade)" },
+          s,
+        );
+        svg(
+          "polyline",
+          {
+            points: coords,
+            stroke: "#008463",
+            "stroke-width": 2.6,
+            "stroke-linejoin": "round",
+            fill: "none",
+          },
+          s,
+        );
+        const pointer = svg(
+          "circle",
+          { r: 6, fill: "#c8ff96", stroke: "#006f4f", "stroke-width": 2 },
+          s,
+        );
+        let selected;
+        function inspect(i) {
+          selected = i;
+          pointer.setAttribute("cx", x(i));
+          pointer.setAttribute("cy", y(i));
+          $("point").textContent =
+            daily[i].date + "　" + $("metric").selectedOptions[0].text + "　" + num(values[i]);
+        }
+        values.forEach((v, i) => {
+          const dot = svg("circle", { cx: x(i), cy: y(i), r: 3, fill: "#008463" }, s);
+          dot.appendChild(document.createElementNS(s.namespaceURI, "title")).textContent =
+            daily[i].date + " · " + num(v);
+        });
+        s.append(pointer);
+        inspect(values.length - 1);
+        s.setAttribute("tabindex", "0");
+        s.addEventListener("keydown", (e) => {
+          if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
+          e.preventDefault();
+          inspect(
+            Math.max(0, Math.min(values.length - 1, selected + (e.key === "ArrowRight" ? 1 : -1))),
+          );
+        });
+        function select(e) {
+          const i = Math.round(
+            ((e.clientX - s.getBoundingClientRect().left - left) * (values.length - 1)) /
+              (right - left),
+          );
+          inspect(Math.max(0, Math.min(i, values.length - 1)));
+        }
+        s.addEventListener("pointermove", select);
+        s.addEventListener("pointerdown", select);
+      }
+      async function play(btn, row) {
+        stopVoice();
+        const task = (voice = new AbortController());
+        btn.disabled = true;
+        notice("");
+        try {
+          const recording = await read(
+            "inbox",
+            { date: row.date, voice: row.id },
+            task.signal,
+            true,
+          );
+          if (voice !== task) return;
+          const player = el("audio");
+          player.controls = true;
+          player.src = voiceURL = URL.createObjectURL(recording);
+          btn.after(player);
+          btn.hidden = true;
+          player.addEventListener("error", () => {
+            if (task === voice) {
+              stopVoice();
+              notice("无法播放这条录音，请重试。", true);
+            }
+          });
+          player.play().catch(() => {
+            if (task === voice) notice("请点击音频控件播放。");
+          });
+        } catch (e) {
+          if (task === voice && !expired) {
+            stopVoice();
+            notice(
+              e.message === "rate" ? "操作较频繁，请稍后再试。" : "录音加载失败，请重试。",
+              true,
+            );
+          }
+        }
+      }
+      function appendLetters(data) {
+        cursor = data.nextCursor || null;
+        letters.push(...data.rows);
+        $("more").hidden = !cursor;
+        $("more").disabled = false;
+        $("letterCount").textContent = "已加载 " + num(letters.length) + " 条";
+        $("export").disabled = !letters.length;
+        if (!letters.length) notice("所选日期内暂无留言。");
+        for (const row of data.rows) {
+          const item = el("article"),
+            meta = el("div", clock(Date.parse(row.createdAt)), "small");
+          meta.append(
+            el(
+              "small",
+              (row.lang === "zh" ? "中文" : "英文") + " · " + (row.seconds ? "语音" : "文字"),
+            ),
+          );
+          item.append(meta);
+          if (row.seconds) {
+            const holder = el("div"),
+              btn = el("button", "播放语音 · " + row.seconds + " 秒", "play");
+            btn.onclick = () => play(btn, row);
+            holder.append(btn);
+            item.append(holder);
+          } else item.append(el("p", row.text));
+          $("messages").append(item);
+        }
+      }
+      function preset(n) {
+        const today = Date.now() + 8 * 3600000;
+        $("from").value = iso(today - (n === 7 ? 6 : n) * day);
+        $("to").value = iso(today - (n === 1 ? day : 0));
+        markPreset(n);
+        load();
+      }
+      function markPreset(n) {
+        document
+          .querySelectorAll("[data-days]")
+          .forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.days === n)));
+      }
+      async function load(more = false) {
+        if (expired) return;
+        request?.abort();
+        const task = (request = new AbortController());
+        if (!more) {
+          clear();
+          range = { from: $("from").value, to: $("to").value };
+          const span = Date.parse(range.to) - Date.parse(range.from);
+          if (!Number.isFinite(span) || span < 0 || span >= 31 * day) {
+            notice("请选择有效的起止日期，时间范围最多 31 天。", true);
+            return;
+          }
+        }
+        $("more").disabled = true;
+        notice("正在读取数据…");
+        try {
+          const data = await read(
+            inbox ? "inbox" : "stats",
+            more ? { ...range, cursor } : range,
+            task.signal,
+          );
+          if (task.signal.aborted) return;
+          ready = true;
+          notice("");
+          $("status").textContent =
+            range.from + (range.from !== range.to ? " 至 " + range.to : "") + " · 北京时间";
+          if (inbox) {
+            $("letters").hidden = false;
+            appendLetters(data);
+          } else {
+            raw = data.rows;
+            $("overview").hidden = false;
+            $("export").disabled = false;
+            updateStats();
+          }
+        } catch (e) {
+          if (task.signal.aborted || expired) return;
+          if (!more) clear();
+          $("more").disabled = false;
+          notice(
+            e.message === "rate"
+              ? "操作较频繁，请稍后再试。"
+              : more
+                ? "读取失败，请再次点击加载更多。"
+                : "读取失败，请稍后重新查询。",
+            true,
+          );
+        }
+      }
+      function switchView(next) {
+        inbox = next;
+        $("overviewTab").setAttribute("aria-pressed", String(!next));
+        $("lettersTab").setAttribute("aria-pressed", String(next));
+        $("lang").hidden = $("device").hidden = next;
+        $("exportLabel").textContent = next ? "导出已加载留言" : "导出 CSV";
+        load();
+      }
+      function cell(value) {
+        let text = String(value);
+        if (/^[\s\p{Cf}]*[=+@\-＝＋＠－]|^[\t\r\n]/u.test(text)) text = "'" + text;
+        return '"' + text.replaceAll('"', '""') + '"';
+      }
+      function download() {
+        if (!ready || expired) return;
+        const rows = inbox
+          ? [
+              ["时间（北京时间）", "语言", "类型", "留言内容", "时长（秒）"],
+              ...letters.map((r) => [
+                clock(Date.parse(r.createdAt)),
+                r.lang === "zh" ? "中文" : "英文",
+                r.seconds ? "语音" : "文字",
+                r.text,
+                r.seconds,
+              ]),
+            ]
+          : [
+              ["日期（北京时间）", "语言", "设备", ...keys.map((k) => labels[k])],
+              ...daily.map((r) => [
+                r.date,
+                $("lang").selectedOptions[0].text,
+                $("device").selectedOptions[0].text,
+                ...keys.map((k) => r[k]),
+              ]),
+            ];
+        const csv = "\ufeff" + rows.map((row) => row.map(cell).join(",")).join("\r\n");
+        const a = el("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        a.download =
+          "HAMi-2026-" + (inbox ? "留言" : "年鉴数据") + "-" + range.from + "-" + range.to + ".csv";
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      }
+      $("logout").onclick = async () => {
+        $("logout").disabled = true;
+        request?.abort();
+        clear();
+        try {
+          const res = await fetch(api + "admin/logout", {
+            method: "POST",
+            cache: "no-store",
+            redirect: "error",
+            credentials: "same-origin",
+            referrerPolicy: "strict-origin",
+          });
+          if (res.status !== 204) throw Error();
+          location.replace(api + "admin");
+        } catch {
+          $("logout").disabled = false;
+          notice("未能退出登录，请重试。", true);
+        }
+      };
+      $("overviewTab").onclick = () => switchView(false);
+      $("lettersTab").onclick = () => switchView(true);
+      $("query").onsubmit = (e) => {
+        e.preventDefault();
+        load();
+      };
+      $("from").onchange = $("to").onchange = () => markPreset(-1);
+      document
+        .querySelectorAll("[data-days]")
+        .forEach((b) => (b.onclick = () => preset(+b.dataset.days)));
+      $("metric").onchange = draw;
+      $("lang").onchange = $("device").onchange = updateStats;
+      $("more").onclick = () => load(true);
+      $("export").onclick = download;
+      window.addEventListener("resize", draw);
+      window.addEventListener("pagehide", () => {
+        request?.abort();
+        clear();
+      });
+      window.addEventListener("pageshow", (e) => {
+        if (e.persisted) location.reload();
+      });
+      preset(7);
+    </script>
+  </body>
+</html>

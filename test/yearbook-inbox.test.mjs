@@ -1,0 +1,345 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import production, { createHandler, config } from "../netlify/functions/yearbook-inbox.mjs";
+
+const host = "https://project-hami.io";
+const endpoint = host + config.path;
+const day = "2026-12-28";
+const midnight = Date.parse("2026-12-28T16:00:00Z");
+const from = (a = day, b = day) => "?from=" + a + "&to=" + b;
+const get = (search = from(), headers = {}) => new Request(endpoint + search, { headers });
+const id = () => randomBytes(16).toString("hex");
+const msg = (text = "谢谢 HAMi") => ({ id: id(), lang: "zh", text });
+const post = (body, type = "application/json", search = "", extra = {}) =>
+  new Request(endpoint + search, {
+    method: "POST",
+    body,
+    headers: { "content-type": type, origin: host, ...extra },
+  });
+const textPost = (data, extra = {}) =>
+  post(JSON.stringify(data), "application/json; charset=utf-8", "", extra);
+const voicePost = (key, audio, lang = "en") =>
+  post(audio, "audio/wav", "?id=" + key + "&lang=" + lang);
+const voiceGet = (key, date = day) => get("?date=" + date + "&voice=" + key);
+function pcm(frames = 16000) {
+  const wav = Buffer.alloc(44 + frames * 2);
+  wav.write("RIFF");
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(16000, 24);
+  wav.writeUInt32LE(32000, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write("data", 36);
+  wav.writeUInt32LE(frames * 2, 40);
+  wav.writeInt16LE(-318, 44);
+  return wav;
+}
+
+// Deliberately no list(), no unconditional writes, and no metadata-only reads.
+class Blobs {
+  values = new Map();
+  reads = 0;
+  writes = 0;
+  async getWithMetadata(key, { type, consistency }) {
+    assert.equal(consistency, "strong");
+    this.reads++;
+    const row = this.values.get(key);
+    if (!row) return null;
+    const data = type === "json" ? JSON.parse(row.value) : row.value.slice(0);
+    return { data, etag: row.etag };
+  }
+  async set(key, value, condition) {
+    const old = this.values.get(key);
+    assert.ok(condition.onlyIfNew || condition.onlyIfMatch);
+    assert.ok(typeof value === "string" || value instanceof ArrayBuffer);
+    if (condition.onlyIfNew ? Boolean(old) : old?.etag !== condition.onlyIfMatch)
+      return { modified: false };
+    const etag = '"v' + ++this.writes + '"';
+    this.values.set(key, { value: value.slice(0), etag });
+    return { modified: true, etag };
+  }
+}
+function setup() {
+  const store = new Blobs();
+  let ms = midnight - 1;
+  const handle = createHandler({ store, authorize: () => true, now: () => ms });
+  return {
+    store,
+    handle,
+    advance: (delta = 1) => {
+      ms += delta;
+    },
+  };
+}
+
+test("only same-site production submissions and authenticated reads reach storage", async () => {
+  const { store, handle } = setup();
+  const unauthorized = createHandler({ store });
+  for (const req of [get(), voiceGet(id()), get("?from=invalid")]) {
+    const res = await unauthorized(req);
+    assert.equal(res.status, 401);
+    assert.match(res.headers.get("cache-control"), /no-store/);
+    assert.equal(await res.text(), "");
+  }
+  assert.equal(
+    (await production(get(), { deploy: { context: "production", published: false } })).status,
+    403,
+  );
+  assert.equal(
+    (await production(get(), { deploy: { context: "deploy-preview", published: true } })).status,
+    403,
+  );
+  assert.equal(
+    (await production(get(), { deploy: { context: "production", published: true } })).status,
+    401,
+  );
+  const withoutOrigin = textPost(msg());
+  withoutOrigin.headers.delete("origin");
+  for (const req of [
+    withoutOrigin,
+    get("", { origin: "https://example.org" }),
+    textPost(msg(), { origin: "https://example.org" }),
+    new Request("https://example.org" + config.path),
+  ]) {
+    assert.equal((await handle(req)).status, 403);
+  }
+  assert.equal((await handle(new Request(endpoint, { method: "DELETE" }))).status, 405);
+  assert.equal(store.reads + store.writes, 0);
+});
+
+test("only a short valid message is accepted, and JSON size is bounded even without content-length", async () => {
+  const { store, handle } = setup();
+  const sample = msg();
+  for (const data of [
+    null,
+    [],
+    {},
+    Object.values(sample),
+    { ...sample, github: "someone" },
+    { ...sample, seconds: 1 },
+    { ...sample, lang: "ZH" },
+    { ...sample, id: "A".repeat(32) },
+    { ...sample, id: [sample.id] },
+    ...["", "  ", "!!!", "x\n", "abc\u0000", "ab\u202e", "\ud800", "🚀".repeat(61), {}, 3].map(
+      (text) => ({ ...sample, text }),
+    ),
+  ])
+    assert.equal((await handle(textPost(data))).status, 400);
+  assert.equal((await handle(post("???"))).status, 400);
+  assert.equal((await handle(post(new Uint8Array([255])))).status, 400);
+  assert.equal((await handle(post("x", "text/plain"))).status, 415);
+  assert.equal((await handle(textPost(sample, { "content-length": "42" }))).status, 400);
+  assert.equal((await handle(textPost(sample, { "content-length": "4096" }))).status, 413);
+  assert.equal((await handle(post("a".repeat(2049)))).status, 413);
+  assert.equal(store.reads + store.writes, 0);
+  const valid = msg("🚀".repeat(60));
+  const response = await handle(textPost(valid));
+  assert.deepEqual(await response.json(), {
+    message: { id: valid.id, text: valid.text, seconds: 0 },
+  });
+});
+
+test("Beijing midnight, retry after midnight, normalized text, metadata minimization and conflicts", async () => {
+  const { store, handle, advance } = setup();
+  const first = msg("  Cafe\u0301  活动 ");
+  const accepted = await handle(
+    textPost(first, { "x-forwarded-for": "192.0.2.123", "user-agent": "example-agent" }),
+  );
+  const expected = { id: first.id, text: "Café 活动", seconds: 0 };
+  assert.deepEqual(await accepted.json(), { message: expected });
+  advance();
+  assert.equal((await handle(textPost(first))).status, 200);
+  assert.equal((await handle(textPost({ ...first, text: "different" }))).status, 409);
+  assert.equal((await handle(textPost({ ...first, lang: "en" }))).status, 409);
+  assert.equal((await handle(voicePost(first.id, pcm()))).status, 409);
+  const second = msg("再次见面");
+  assert.equal((await handle(textPost(second))).status, 200);
+  const listed = await handle(get());
+  assert.match(listed.headers.get("cache-control"), /no-store/);
+  assert.deepEqual(await listed.json(), {
+    rows: [{ ...expected, lang: "zh", date: day, createdAt: new Date(midnight - 1).toISOString() }],
+    nextCursor: null,
+  });
+  const { rows } = await (await handle(get(from(day, "2026-12-29")))).json();
+  assert.deepEqual(
+    rows.map((row) => row.id),
+    [second.id, first.id],
+  );
+  assert.equal(rows[0].date, "2026-12-29");
+  assert.equal((await handle(voiceGet(first.id))).status, 404);
+  assert.doesNotMatch(JSON.stringify([...store.values]), /192\.0\.2\.123|example-agent/);
+});
+
+test("date and cursor inputs are bounded and checked against the selected period", async () => {
+  const { handle, store } = setup();
+  for (const query of [
+    "",
+    from("2026-02-29"),
+    from("2026-12-29"),
+    from("2026-11-27"),
+    from() + "&from=" + day,
+    from() + "&extra=1",
+    from() + "&cursor=2026-12-27.1",
+    from() + "&cursor=../../",
+    from() + "&cursor=" + day + ".-1",
+    "?date=" + day + "&voice=abc",
+    "?date=" + day + "&voice=" + id() + "&from=" + day,
+  ]) {
+    assert.equal((await handle(get(query))).status, 400, query);
+  }
+  assert.equal(store.reads, 0);
+  assert.deepEqual(await (await handle(get(from("2026-11-28")))).json(), {
+    rows: [],
+    nextCursor: null,
+  });
+  assert.equal(store.reads, 31);
+  assert.equal((await handle(get(from() + "&cursor=" + day + ".1"))).status, 400);
+});
+
+test("stable pagination across archived pages and dates with bounded reads", async () => {
+  const { handle, store, advance } = setup();
+  const all = Array.from({ length: 109 }, () => msg());
+  for (const [i, entry] of all.entries()) {
+    if (i === 4) advance();
+    assert.equal((await handle(textPost(entry))).status, 200);
+  }
+  const query = from("2026-12-01", "2026-12-29");
+  store.reads = 0;
+  const page1 = await (await handle(get(query))).json();
+  assert.ok(store.reads <= 8);
+  assert.equal(page1.rows.length, 50);
+  // Force another rollover while the administrator reads the first page.
+  for (let i = 0; i < 46; i++) assert.equal((await handle(textPost(msg()))).status, 200);
+  const replay = await handle(textPost(all[4]));
+  assert.equal(replay.status, 200);
+  const page2 = await (await handle(get(query + "&cursor=" + page1.nextCursor))).json();
+  assert.equal(page2.rows.length, 50);
+  const page3 = await (await handle(get(query + "&cursor=" + page2.nextCursor))).json();
+  assert.equal(page3.nextCursor, null);
+  assert.deepEqual(
+    [...page1.rows, ...page2.rows, ...page3.rows].map((r) => r.id),
+    all.map((r) => r.id).reverse(),
+  );
+});
+
+test("concurrent appends and duplicates survive a head rollover", async () => {
+  const { handle } = setup();
+  const first = msg();
+  for (let i = 0; i < 49; i++) assert.equal((await handle(textPost(msg()))).status, 200);
+  const entries = [first, msg(), msg(), msg(), msg(), first, first];
+  const results = await Promise.all(entries.map((data) => handle(textPost(data))));
+  assert.ok(results.every((r) => r.status === 200));
+  const p1 = await (await handle(get())).json();
+  const p2 = await (await handle(get(from() + "&cursor=" + p1.nextCursor))).json();
+  const ids = [...p1.rows, ...p2.rows].map((r) => r.id);
+  assert.equal(ids.length, 54);
+  assert.equal(new Set(ids).size, 54);
+  assert.ok(entries.every((data) => ids.includes(data.id)));
+});
+
+test("WAV accepts only mono PCM16 at 16 kHz from 0.3 through 30 seconds", async () => {
+  const { handle, store } = setup();
+  for (const offset of [0, 4, 8, 12, 16, 20, 22, 24, 28, 32, 34, 36, 40]) {
+    const invalid = pcm();
+    invalid[offset] ^= 128;
+    assert.equal((await handle(voicePost(id(), invalid))).status, 400, "header offset " + offset);
+  }
+  const odd = pcm().subarray(0, -1);
+  odd.writeUInt32LE(odd.length - 8, 4);
+  odd.writeUInt32LE(odd.length - 44, 40);
+  for (const req of [
+    voicePost(id(), odd),
+    voicePost(id(), pcm(4799)),
+    voicePost(id(), Buffer.alloc(40)),
+    voicePost("abc", pcm()),
+    voicePost(id(), pcm(), "fr"),
+    voicePost(id(), pcm(), "en&lang=zh"),
+    post(pcm(), "audio/wav"),
+  ])
+    assert.equal((await handle(req)).status, 400);
+  assert.equal((await handle(voicePost(id(), pcm(480001)))).status, 413);
+  assert.equal(store.reads + store.writes, 0);
+  for (const [frames, seconds] of [
+    [4800, 1],
+    [16000, 1],
+    [16001, 2],
+    [480000, 30],
+  ]) {
+    const key = id();
+    const result = await handle(voicePost(key, pcm(frames)));
+    assert.deepEqual(await result.json(), { message: { id: key, text: "", seconds } });
+  }
+});
+
+test("voice metadata stays private and separate from the audio, including after archival", async () => {
+  const { handle, store } = setup();
+  const key = id(),
+    audio = pcm(30500);
+  for (let i = 0; i < 2; i++) assert.equal((await handle(voicePost(key, audio))).status, 200);
+  assert.equal((await handle(voicePost(key, pcm()))).status, 409);
+  assert.equal((await handle(voiceGet(key, "2026-12-29"))).status, 404);
+  assert.equal((await handle(voiceGet(id()))).status, 404);
+  assert.deepEqual(await (await handle(get())).json(), {
+    rows: [
+      {
+        id: key,
+        text: "",
+        seconds: 2,
+        lang: "en",
+        createdAt: new Date(midnight - 1).toISOString(),
+        date: day,
+      },
+    ],
+    nextCursor: null,
+  });
+  for (let i = 0; i < 50; i++) assert.equal((await handle(textPost(msg()))).status, 200);
+  const recording = await handle(voiceGet(key));
+  assert.equal(recording.status, 200);
+  assert.equal(recording.headers.get("content-type"), "audio/wav");
+  assert.match(recording.headers.get("cache-control"), /no-store/);
+  assert.equal(recording.headers.get("cross-origin-resource-policy"), "same-origin");
+  assert.deepEqual(Buffer.from(await recording.arrayBuffer()), audio);
+  const location = "audio/" + day + "/" + key;
+  new Uint8Array(store.values.get(location).value)[44] ^= 1;
+  assert.equal((await handle(voiceGet(key))).status, 503);
+  store.values.delete(location);
+  assert.equal((await handle(voiceGet(key))).status, 404);
+});
+
+test("retries recover interrupted voice delivery without exposing an orphan or duplicating an entry", async () => {
+  const { store, handle, advance } = setup();
+  const key = id(),
+    audio = pcm();
+  const put = store.set.bind(store);
+  let pending = true;
+  store.set = async (name, ...args) => {
+    if (name.startsWith("days/")) {
+      if (pending) {
+        pending = false;
+        throw new Error("Interrupted before writing index");
+      }
+      await put(name, ...args);
+      throw new Error("Interrupted after writing index");
+    }
+    return put(name, ...args);
+  };
+  assert.equal((await handle(voicePost(key, audio))).status, 503);
+  assert.equal((await handle(voiceGet(key))).status, 404);
+  assert.deepEqual(await (await handle(get())).json(), { rows: [], nextCursor: null });
+  advance();
+  assert.equal((await handle(voicePost(key, audio))).status, 503);
+  assert.equal((await handle(voicePost(key, audio))).status, 200);
+  assert.equal((await handle(voiceGet(key))).status, 200);
+  assert.equal((await (await handle(get())).json()).rows.length, 1);
+  store.getWithMetadata = async () => {
+    throw new Error("Storage failure");
+  };
+  const error = await handle(get());
+  assert.equal(error.status, 503);
+  assert.equal(await error.text(), "");
+});
