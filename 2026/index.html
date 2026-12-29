@@ -7084,6 +7084,346 @@
           display: none;
         }
       }
+      /* Code chapter. Each plot unfolds from the previous plot's shared center. */
+      #code .visual::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        pointer-events: none;
+        width: var(--bridge-w, 0);
+        height: var(--bridge-h, 0);
+        opacity: var(--bridge, 0);
+        border-radius: var(--bridge-r, 50%);
+        background: var(--mint);
+      }
+      #code .visual {
+        --trace: clamp(15px, 1.35vw, 24px);
+        --plot: min(30vh, 23vw);
+        --gap: clamp(12px, 2vh, 32px);
+      }
+      #code .repos .text {
+        margin-top: var(--gap);
+        font-size: var(--trace);
+        text-align: left;
+      }
+      #code .trace-head,
+      #code .trace-foot,
+      #code .echo-key {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--quiet);
+        font-size: var(--trace);
+        font-variant-numeric: tabular-nums;
+      }
+      #code .trace-head {
+        margin-bottom: var(--gap);
+      }
+      #code .trace-head :is(.text, b) {
+        margin: 0;
+        color: var(--mint);
+        font-size: 1.24em;
+        letter-spacing: -0.03em;
+      }
+      #code .trace-head code {
+        font-size: 0.91em;
+      }
+      #code .trace-foot {
+        margin-top: var(--gap);
+        font-size: calc(var(--trace) * 0.88);
+      }
+      #code :is(.forks a, .echoes i, .scope-map button) {
+        --progress: clamp(0, calc(var(--unfold, 1) * 1.45 - var(--lag) * 0.45), 1);
+        opacity: var(--progress);
+      }
+      #code .forks {
+        display: flex;
+        align-items: center;
+        font-size: var(--trace);
+        color: var(--mint);
+        height: var(--plot);
+        font-variant-numeric: tabular-nums;
+      }
+      #code .forks > div {
+        flex: 1;
+        display: grid;
+        grid-template-rows: repeat(5, 1fr);
+        height: 100%;
+        position: relative;
+        margin: 0 0.9em;
+      }
+      #code .forks > div:before,
+      #code .forks > div:after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 0.7em;
+        height: 0.7em;
+        border-radius: 50%;
+        background: var(--mint);
+        box-shadow: 0 0 0 0.29em color-mix(in srgb, var(--mint) 12%, transparent);
+      }
+      #code .forks > div:before {
+        left: -0.35em;
+      }
+      #code .forks > div:after {
+        right: -0.35em;
+      }
+      #code .forks a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        color: inherit;
+        text-decoration: none;
+        padding: 0 16%;
+        transform: translateY(calc((1 - var(--progress)) * (200% - var(--lag) * 400%)));
+      }
+      #code .forks a:before,
+      #code .forks a:after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 13%;
+        height: calc((0.5 - var(--lag)) * 400%);
+        border: 2px solid currentColor;
+        border-width: 2px 0 0 2px;
+        border-top-left-radius: 1.2em;
+        opacity: 0.58;
+      }
+      #code .forks a:after {
+        left: auto;
+        right: 0;
+        scale: -1 1;
+      }
+      #code .forks a:nth-child(n + 4):before,
+      #code .forks a:nth-child(n + 4):after {
+        height: calc((var(--lag) - 0.5) * 400%);
+        top: auto;
+        bottom: 50%;
+        transform: scaleY(-1);
+      }
+      #code .forks a:nth-child(3):before,
+      #code .forks a:nth-child(3):after {
+        border-radius: 0;
+      }
+      #code .forks a:is(:hover, :focus-visible) {
+        color: #08883b;
+        text-decoration: underline;
+      }
+      #code .echoes {
+        height: var(--plot);
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+        color: var(--mint);
+      }
+      #code .echoes i {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: calc(20% + var(--lag) * 79%);
+        height: calc(20% + var(--lag) * 79%);
+        border: 2px solid currentColor;
+        border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+        border-bottom: 0;
+        transform-origin: 50% 100%;
+        transform: translateX(-50%) scale(var(--progress));
+      }
+      #code [data-band="0"] {
+        color: var(--mint);
+      }
+      #code [data-band="1"] {
+        color: #08883b;
+      }
+      #code .echoes [data-band="2"] {
+        color: #3ddc97;
+      }
+      #code .echoes b {
+        position: absolute;
+        inset: auto 0 0;
+        font-size: var(--trace);
+        opacity: var(--unfold);
+      }
+      #code .echo-key {
+        margin-top: var(--gap);
+      }
+      #code .echo-key button {
+        font-size: inherit;
+        padding: 0.45em 0;
+        border-bottom: 3px solid currentColor;
+      }
+      #code .echo-key button[data-band="2"] {
+        border-color: #3ddc97;
+      }
+      #code .echo-key strong {
+        font-size: 1.4em;
+        margin-left: 0.3em;
+      }
+      #code .echo-key button:is(:hover, :focus-visible) {
+        text-decoration: underline;
+      }
+      #code
+        .issue-flow:has(.echo-key [data-band="0"]:is(:hover, :focus-visible))
+        i:not([data-band="0"]),
+      #code
+        .issue-flow:has(.echo-key [data-band="1"]:is(:hover, :focus-visible))
+        i:not([data-band="1"]),
+      #code
+        .issue-flow:has(.echo-key [data-band="2"]:is(:hover, :focus-visible))
+        i:not([data-band="2"]) {
+        opacity: 0.15;
+      }
+      #code .scope-map {
+        display: flex;
+        gap: 4px;
+        height: calc(var(--plot) * 1.28);
+        font-size: var(--trace);
+      }
+      #code .scope-map > div {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+      #code .scope-map button {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 0 6%;
+        text-align: left;
+        background: #3ddc97;
+        color: var(--mint);
+        font-size: 1em;
+        min-height: 0;
+        transform: scale(calc(0.55 + 0.45 * var(--progress)));
+        line-height: 1.12;
+      }
+      #code .scope-map strong {
+        font-size: 1.9em;
+        letter-spacing: -0.04em;
+      }
+      #code .scope-map > div:first-child button {
+        background: var(--mint);
+        color: white;
+        font-size: 1.32em;
+      }
+      #code .scope-map > div:first-child strong {
+        font-size: 3em;
+      }
+      #code .scope-map > div:nth-child(2) button:first-child {
+        background: #08883b;
+        color: white;
+      }
+      #code .scope-map > div:last-child button {
+        background: color-mix(in srgb, #3ddc97 calc(90% - var(--lag) * 65%), transparent);
+      }
+      #code .scope-map button:is(:hover, :focus-visible) {
+        box-shadow: inset 0 0 0 3px currentColor;
+      }
+      #inside .scope-list .text {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+        white-space: normal;
+        width: 100%;
+        padding: 13px 0;
+        margin: 0;
+        border-bottom: 1px solid var(--edge);
+        font-size: 16px;
+      }
+      #inside .scope-list .text span {
+        flex: 1;
+        overflow-wrap: anywhere;
+      }
+      #inside .scope-list svg {
+        flex: none;
+      }
+      @media (max-width: 760px) and (min-height: 521px), (max-aspect-ratio: 9/10) {
+        #code .visual {
+          --plot: min(21svh, 48vw);
+          --trace: clamp(12px, 3.35vw, 18px);
+          --gap: 1.1svh;
+        }
+        #code .trace-head :is(.text, b) {
+          font-size: 1.12em;
+        }
+        #code .repos .text {
+          font-size: var(--trace);
+        }
+        #code .scope-map {
+          font-size: clamp(10px, 2.8vw, 15px);
+          height: calc(var(--plot) * 1.18);
+        }
+        #code .scope-map strong {
+          font-size: 1.6em;
+        }
+        #code .echoes i {
+          border-width: 1.5px;
+        }
+        #code .forks a:before,
+        #code .forks a:after {
+          border-width: 1.5px 0 0 1.5px;
+        }
+      }
+      @media (max-height: 520px) and (orientation: landscape) {
+        #code .visual {
+          --trace: clamp(10px, 1.5vw, 14px);
+          --plot: 37vh;
+          --gap: 1vh;
+        }
+        #code .scope-map {
+          font-size: var(--trace);
+        }
+      }
+      #code .repo b {
+        transform-origin: left;
+        transform: scaleX(var(--unfold, 1));
+      }
+      #code #calendar {
+        clip-path: inset(0 calc((1 - var(--unfold, 1)) * 50%));
+      }
+      #code .forks > div:before {
+        left: calc(50% - var(--unfold, 1) * 50% - 0.35em);
+      }
+      #code .forks > div:after {
+        right: calc(50% - var(--unfold, 1) * 50% - 0.35em);
+      }
+      #code .forks > time {
+        opacity: var(--unfold, 1);
+      }
+      #code .scope-map button span {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      #code .echoes {
+        transform: translateY(calc((var(--unfold, 1) - 1) * 50%));
+      }
+      #code .scope-map > div {
+        transform: translateX(calc((1 - var(--unfold, 1)) * var(--offset)));
+      }
+      #code .scope-map > div:first-child {
+        --offset: 50%;
+      }
+      #code .scope-map > div:nth-child(2) {
+        --offset: -50%;
+      }
+      #code .scope-map > div:last-child {
+        --offset: -140%;
+      }
+      @media (max-width: 380px) {
+        #code .repos .text {
+          font-size: 11px;
+        }
+        #code .trace-head span {
+          font-size: 11px;
+        }
+      }
     </style>
     <link rel="icon" href="/hami-website/favicon.ico" />
     <script>
@@ -7131,7 +7471,7 @@
         <div class="endnav">
           <a
             id="language"
-            href="/hami-website/2026/zh.html?v=hami-ffc1e8fc"
+            href="/hami-website/2026/zh.html?v=hami-494722e7"
             lang="zh-CN"
             hreflang="zh-CN"
             aria-label="切换到中文版"
@@ -13511,6 +13851,249 @@
         "gpu-sharing-benchmarks": 1,
         "dra-lib": 0,
       };
+      // Derive the chapter from the same UTC activity snapshot as the contributor reports.
+      const yearbookActivity = JSON.parse($("contributor-activity").textContent);
+      const tech = (() => {
+        const { people, events, repos, through } = yearbookActivity;
+        const t = (zh, en) => (CN ? zh : en);
+        const html = (s) =>
+          String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+        const reviews = new Map(),
+          comments = new Map(),
+          opened = [],
+          issues = [],
+          authors = [],
+          main = [];
+        for (const [, login, , , , actions] of people) {
+          const worked = new Set();
+          for (const [at, kind, n] of actions) {
+            if (kind === "p") opened.push(n);
+            if (kind === "i") issues.push(n);
+            if (kind === "m") {
+              worked.add(events[n][0]);
+              if (events[n][0] === 0) main.push(n);
+            }
+            // r and c record each non-author's first review or Issue comment per thread.
+            if (kind === "r" || kind === "c") {
+              const group = kind === "r" ? reviews : comments;
+              if (!group.has(n)) group.set(n, []);
+              group.get(n).push({ at, login });
+            }
+          }
+          if (worked.size) authors.push(worked);
+        }
+        for (const group of [reviews, comments])
+          for (const entries of group.values()) entries.sort((a, b) => a.at.localeCompare(b.at));
+        const count = (items, predicate) => items.filter(predicate).length;
+        const cross = count(authors, (s) => s.size >= 2);
+        const multiple = count([...reviews.values()], (list) => list.length >= 2);
+        const waitHours = (threads, map) =>
+          threads
+            .filter((n) => map.has(n))
+            .map((n) => (Date.parse(map.get(n)[0].at) - Date.parse(events[n][4])) / 3600000)
+            .sort((a, b) => a - b);
+        const waits = waitHours(opened, reviews),
+          replies = waitHours(issues, comments);
+        const median = (
+          (waits[Math.floor((waits.length - 1) / 2)] + waits[Math.floor(waits.length / 2)]) /
+          2
+        ).toFixed(1);
+        const day = (hours) => count(hours, (h) => h >= 0 && h <= 24);
+        const groups = new Map();
+        let scoped = 0;
+        for (const n of main) {
+          const key = events[n][2].match(/^\s*[a-z]+\(([^()]+)\)!?:/i)?.[1].toLowerCase();
+          if (!key) continue;
+          scoped++;
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(n);
+        }
+        const scopes = [...groups].sort(
+          ([a, x], [b, y]) => y.length - x.length || a.localeCompare(b, "en"),
+        );
+        const pr = events.findIndex(([r, num]) => r === 0 && num === 1773);
+        const issue = events.findIndex(([r, num]) => r === 0 && num === 1662);
+        const date = (s) => s.slice(5, 10).replace("-", ".");
+        const url = (n) =>
+          github + repos[events[n][0]] + (events[n][3] ? "/pull/" : "/issues/") + events[n][1];
+        const profile = (login) => "https://github.com/" + encodeURIComponent(login);
+        const reviewers = reviews.get(pr),
+          respondents = comments.get(issue);
+        const periods = [...new Set(respondents.map(({ at }) => at.slice(0, 7)))];
+        const month = (m) => months[Number(m.slice(5)) - 1];
+        const heading = (n, label) =>
+          `<div class="trace-head">${link("HAMi #" + events[n][1], url(n))}<span>${label}</span></div>`;
+        const branches =
+          heading(pr, t(`${reviewers.length} 位评审者`, `${reviewers.length} reviewers`)) +
+          `<div class="forks"><time>${date(events[pr][4])}</time><div>${reviewers.map(({ at, login }, i) => `<a href="${profile(login)}" target="_blank" rel="noopener noreferrer" style="--lag:${i / 4}"><b>@${html(login)}</b><time>${date(at)}</time></a>`).join("")}</div><time>${date(events[pr][6])}</time></div>
+ <div class="trace-foot"><span>${t("提交 PR", "Opened")}</span>${t("首次评审日期", "First review dates")}<span>${t("合入", "Merged")}</span></div>`;
+        const waves =
+          heading(
+            issue,
+            t(
+              `${respondents.length} 人 · 首次回复月份`,
+              `${respondents.length} contributors · First replies`,
+            ),
+          ) +
+          `<div class="echoes" aria-hidden="true">${respondents.map(({ at }, i) => `<i data-band="${periods.indexOf(at.slice(0, 7))}" style="--lag:${i / (respondents.length - 1)}"></i>`).join("")}<b>${date(events[issue][4])}</b></div>
+ <div class="echo-key">${periods.map((m, i) => `<button data-panel="tech-month-${i}" data-band="${i}">${month(m)} · <strong>${count(respondents, (r) => r.at.startsWith(m))}</strong>${t(" 人", "")} ↗</button>`).join("")}</div>`;
+        // Split the six largest scopes into balanced columns. Area is proportional to PR count.
+        const columns = [[0], [1, 2], [3, 4, 5]];
+        const tiles = `<div class="trace-head"><b>HAMi ∕ Top 6</b><code>type(scope): …</code></div><div class="scope-map">${columns.map((col) => `<div style="flex:${col.reduce((sum, i) => sum + scopes[i][1].length, 0)}">${col.map((i) => `<button data-panel="tech-scope-${i}" style="flex:${scopes[i][1].length};--lag:${i / 5}"><span>${html(scopes[i][0])}</span><strong>${scopes[i][1].length}</strong></button>`).join("")}</div>`).join("")}</div>`;
+        const steps = [
+          [
+            fmt(reviews.size),
+            t("个 PR 获得评审", "PRs reviewed"),
+            t(
+              `${multiple} 个 PR 有至少 2 位评审者。今年新建并获评审的 PR，首次评审的等待时间中位数为 ${median} 小时。`,
+              `${multiple} PRs had at least two reviewers. For PRs opened and reviewed this year, the median time to first review was ${median} hours.`,
+            ),
+            plain(t("查看评审数据", "Explore reviews"), "tech-reviews"),
+            "review-flow",
+          ],
+          [
+            fmt(replies.length),
+            t("个 Issue 收到回复", "Issues with replies"),
+            t(
+              `今年新建的 ${fmt(issues.length)} 个 Issue 中，${day(replies)} 个在 24 小时内收到了其他贡献者的首次回复。`,
+              `Of the ${fmt(issues.length)} issues opened this year, ${day(replies)} got a reply from another contributor within 24 hours.`,
+            ),
+            plain(t("查看回复数据", "Explore replies"), "tech-issues"),
+            "issue-flow",
+          ],
+          [
+            fmt(scoped),
+            t("个 PR 标明了模块", "PRs with a scope"),
+            t(
+              `HAMi 主仓库合入的 ${main.length} 个 PR 中，${scoped} 个在标题中标注了模块。${html(scopes[0][0])} 最多，共 ${scopes[0][1].length} 个。`,
+              `Of the ${main.length} PRs merged into HAMi’s main repository, ${scoped} included a scope in the title. The most common was ${html(scopes[0][0])} (${scopes[0][1].length} PRs).`,
+            ),
+            plain(t("查看全部模块", "Explore all scopes"), "tech-scopes"),
+            "scope-flow",
+          ],
+        ];
+        const views = new Map([
+          ["review-flow", branches],
+          ["issue-flow", waves],
+          ["scope-flow", tiles],
+        ]);
+        const crossTitle = t(
+          `${cross} 位作者在多个仓库有 PR 合入`,
+          `${cross} authors with merged PRs in multiple repos`,
+        );
+
+        function panel(key) {
+          let title,
+            body = `<p>2026-01-01 – ${through} UTC</p>`;
+          const example = (n, people, label) =>
+            `<h3>${link("HAMi #" + events[n][1], url(n))}</h3><p>${html(events[n][2])}</p><h3>${label}</h3>` +
+            listHTML(
+              people.map(({ at, login }) => [
+                link("@" + html(login), profile(login)),
+                at.slice(0, 10),
+              ]),
+            );
+          if (key === "tech-cross") {
+            title = t("跨仓库贡献", "Contributions across repositories");
+            body += listHTML([
+              [t("有 PR 合入的作者", "Authors with merged PRs"), authors.length],
+              [t("至少两个仓库", "Two or more repositories"), cross],
+              ...[2, 3, 4, 5].map((i) => [
+                t(`恰好 ${i} 个仓库`, `Exactly ${i} repositories`),
+                count(authors, (s) => s.size === i),
+              ]),
+            ]);
+            body +=
+              `<h3>${t("两个仓库均有 PR 合入的作者", "Authors with merged PRs in both repositories")}</h3>` +
+              listHTML(
+                repos
+                  .flatMap((name, i) =>
+                    repos
+                      .slice(i + 1)
+                      .map((other, j) => [
+                        name + " ∩ " + other,
+                        count(authors, (s) => s.has(i) && s.has(i + j + 1)),
+                      ]),
+                  )
+                  .sort((a, b) => b[1] - a[1]),
+              );
+          } else if (key === "tech-reviews") {
+            title = t("代码评审", "Code reviews");
+            body += listHTML([
+              [t("获评审的 PR", "Distinct PRs reviewed"), fmt(reviews.size)],
+              [t("至少两位评审者", "Two or more reviewers"), multiple],
+              [
+                t("至少三位评审者", "Three or more reviewers"),
+                count([...reviews.values()], (list) => list.length >= 3),
+              ],
+            ]);
+            body +=
+              `<h3>${t("今年新建并获评审的 PR", "PRs opened and reviewed this year")}</h3>` +
+              listHTML([
+                [
+                  t("获评审 / 新建", "Reviewed / opened"),
+                  fmt(waits.length) + " / " + fmt(opened.length),
+                ],
+                [t("24 小时内获首次评审", "First review within 24 hours"), day(waits)],
+                [
+                  t("首次评审等待时间中位数", "Median time to first review"),
+                  median + t(" 小时", " hours"),
+                ],
+              ]) +
+              example(pr, reviewers, t("每位评审者的首次评审", "First review by each reviewer"));
+          } else if (key === "tech-issues" || key.startsWith("tech-month-")) {
+            const period = key.startsWith("tech-month-")
+              ? periods[Number(key.split("-").pop())]
+              : null;
+            title = period
+              ? "HAMi #1662 · " + month(period)
+              : t("今年新建的 Issue", "Issues opened this year");
+            if (!period)
+              body += listHTML([
+                [t("新建 Issue", "Issues opened"), fmt(issues.length)],
+                [
+                  t("收到其他贡献者回复", "Issues with a reply from another contributor"),
+                  replies.length,
+                ],
+                [t("24 小时内收到首次回复", "First reply within 24 hours"), day(replies)],
+                [
+                  t("至少两位其他贡献者回复", "Two or more respondents"),
+                  count(issues, (n) => comments.get(n)?.length >= 2),
+                ],
+              ]);
+            body += example(
+              issue,
+              respondents.filter((r) => !period || r.at.startsWith(period)),
+              t("每位贡献者首次回复的日期", "First reply from each contributor"),
+            );
+            if (period) body += plain(t("全部回复者", "All respondents"), "tech-issues");
+          } else if (key === "tech-scopes") {
+            title = t("HAMi 主仓库 · PR 标题中的模块", "HAMi · Scopes in PR titles");
+            body +=
+              listHTML([
+                [t("主仓库合入 PR", "Merged PRs in HAMi"), main.length],
+                ["type(scope): …", scoped],
+                [t("未匹配此格式", "Other title formats"), main.length - scoped],
+              ]) +
+              `<div class="scope-list">${scopes.map(([scope, items], i) => plain(`<span>${html(scope)}</span><b>${items.length}</b>`, "tech-scope-" + i)).join("")}</div>`;
+          } else {
+            const [scope, items] = scopes[Number(key.split("-").pop())];
+            title = `HAMi ∕ ${scope} · ${items.length} PR` + (CN || items.length === 1 ? "" : "s");
+            body +=
+              plain(t("全部模块", "All scopes"), "tech-scopes") +
+              `<div class="scope-list">${items
+                .slice()
+                .sort((a, b) => events[b][1] - events[a][1])
+                .map((n) =>
+                  link(`<b>#${events[n][1]}</b><span>${html(events[n][2])}</span>`, url(n)),
+                )
+                .join("")}</div>`;
+          }
+          return { title, body };
+        }
+        return { views, steps, panel, crossTitle };
+      })();
+
       const story = [
         {
           id: "people",
@@ -13557,6 +14140,7 @@
               plain("See the repository breakdown", "numbers"),
               "repos",
             ],
+            ...tech.steps,
             [
               "261",
               "days with a merge.",
@@ -13803,6 +14387,7 @@
           })),
         );
       function artwork(kind, j) {
+        if (tech.views.has(kind)) return tech.views.get(kind);
         switch (kind) {
           case "mosaic":
           case "authors":
@@ -13842,7 +14427,8 @@
                     r.m +
                     "</strong></div>",
                 )
-                .join("")
+                .join("") +
+              plain(tech.crossTitle, "tech-cross")
             );
           case "calendar":
             return (
@@ -15805,7 +16391,7 @@
                     time: now,
                     level: mState.paper || 0,
                     duration:
-                      (events ? 420 : el.id === "community" ? 720 : 560) *
+                      (events ? 420 : el.id === "community" || el.id === "code" ? 720 : 560) *
                       clamp(
                         (events ? 1.15 : 1.45) / max(scrollRate, 0.1),
                         el.id === "community" ? 0.78 : 0.52,
@@ -15856,6 +16442,29 @@
               const fade = leaving ? 1 - smooth(t0 / 0.59) : smooth(enter / 0.68);
 
               p.style.opacity = fade;
+              if (art && el.id === "code") {
+                p.style.setProperty("--unfold", leaving ? 1 - smooth(t0 / 0.59) : smooth(enter));
+                if (focus) {
+                  const bridge = p.parentElement.style;
+                  const from = swap ? Math.min(near, swap.from) : 0;
+                  const handoff =
+                    swap && t0 < 0.76 && Math.abs(near - swap.from) === 1 && from > 0
+                      ? Math.sin(Math.PI * smooth(t0 / 0.76))
+                      : 0;
+                  bridge.setProperty("--bridge", String(handoff * 0.8));
+                  if (handoff) {
+                    const progress = direction > 0 ? t0 : 1 - t0;
+                    const line = from === 1 ? 1 - smooth(progress / 0.55) : 0;
+                    bridge.setProperty("--bridge-w", 12 + line * 105 + "px");
+                    bridge.setProperty("--bridge-h", 12 - line * 9 + "px");
+                    bridge.setProperty(
+                      "--bridge-r",
+                      (from === 3 ? 50 * (1 - smooth(progress / 0.68)) : from === 4 ? 12 : 50) +
+                        "%",
+                    );
+                  }
+                }
+              }
               p.style.transform =
                 swap && el.id !== "thanks"
                   ? "translate3d(0," +
@@ -16109,7 +16718,7 @@
       let contributorIndex;
       function contributors() {
         if (contributorIndex) return contributorIndex;
-        const { people, events, repos } = JSON.parse($("contributor-activity").textContent);
+        const { people, events, repos } = yearbookActivity;
         const everyone = people.map(([, login, , , , log]) => {
           const counts = { m: 0, p: 0, r: 0, i: 0, c: 0 };
           const merged = repos.map(() => 0);
@@ -16300,6 +16909,7 @@
         }
         if (k.startsWith("photos"))
           after = () => album(archive.findIndex((a) => a.group === +k.slice(6)));
+        if (k.startsWith("tech-")) ({ title, body } = tech.panel(k));
         if (k === "numbers") {
           title = "The code ledger";
           body =
