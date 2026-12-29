@@ -4867,6 +4867,9 @@
         transition: opacity 0.2s;
         pointer-events: none;
       }
+      #wall-privacy:empty {
+        display: none;
+      }
       #wall-status:empty + #wall-privacy {
         opacity: 1;
       }
@@ -7919,7 +7922,7 @@
             </form>
             <input type="file" accept="audio/*" capture="user" id="wall-upload" hidden />
             <p id="wall-status" role="status"></p>
-            <p id="wall-privacy">预览留言仅保存在当前浏览器。</p>
+            <p id="wall-privacy"></p>
           </div>
         </div>
       </section>
