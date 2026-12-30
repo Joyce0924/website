@@ -1,0 +1,36 @@
+# HAMi
+
+> HAMi is middleware for sharing and scheduling heterogeneous AI computing devices in Kubernetes.
+> 
+> Version: v2.11.0
+
+This index lists key documentation for the latest stable release. Use the supported devices table to check your device model and its isolation capabilities, then follow the guide for that device.
+
+## Core concepts
+
+- [Architecture](https://joyce0924.github.io/website/docs/core-concepts/architecture): Trace an NVIDIA GPU memory request from Pod admission and card selection through device allocation to limit enforcement by HAMi-Core.
+- [GPU Virtualization Principles](https://joyce0924.github.io/website/docs/core-concepts/gpu-virtualization): How HAMi selects nodes and NVIDIA GPUs with binpack or spread policies and intercepts CUDA calls to limit GPU memory and compute inside a container.
+
+## Key features
+
+- [Device sharing](https://joyce0924.github.io/website/docs/key-features/device-sharing): Size NVIDIA GPU requests by device count, memory, and compute share. See how slot, memory, and compute budgets limit how many Pods fit on one card.
+
+## Getting started
+
+- [Choose Your Setup](https://joyce0924.github.io/website/docs/get-started/choose-your-setup): Choose classic HAMi or HAMi-DRA based on cluster requirements, or compare GPU scheduling and isolation options for Volcano and KAI Scheduler.
+- [Quick Start](https://joyce0924.github.io/website/docs/get-started/deploy-with-helm): Install HAMi with Helm, run a sample Pod on an NVIDIA GPU, and use nvidia-smi to check how much GPU memory the container can see.
+- [Validate HAMi Setup and vGPU Behavior](https://joyce0924.github.io/website/docs/get-started/verify-hami): Test NVIDIA GPU access with a native Pod, check the HAMi components, then run a vGPU Pod to verify its memory limit and locate deployment failures.
+
+## Installation
+
+- [Prerequisites](https://joyce0924.github.io/website/docs/installation/prerequisites): Check cluster requirements, prepare NVIDIA drivers and the container runtime, and find the setup guide for your device before installing HAMi.
+- [Online installation from Helm](https://joyce0924.github.io/website/docs/installation/online-installation): Select a HAMi chart version, configure Helm values and image sources, then install a new release and verify the scheduler and device plugin.
+
+## Device support
+
+- [Devices supported by HAMi](https://joyce0924.github.io/website/docs/userguide/device-supported): Find supported device models, compare memory and compute isolation capabilities, and follow the setup and allocation guides for your hardware.
+
+## FAQ & Troubleshooting
+
+- [FAQ](https://joyce0924.github.io/website/docs/faq): Look up device support, troubleshoot GPU memory limits, and check how HAMi can coexist with the NVIDIA device plugin using distinct resource names.
+- [Troubleshooting](https://joyce0924.github.io/website/docs/troubleshooting): Troubleshoot HAMi device plugins and GPU workloads by symptom. Use logs, Pod events, and runtime settings to identify causes and find fixes.
