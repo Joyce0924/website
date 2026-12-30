@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk_project_hami_website||=[]).push([[65683],{31450(e){e.exports=JSON.parse('{"slug":"opensource-summit-europe"}')}}]);

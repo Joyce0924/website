@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk_project_hami_website||=[]).push([[9647],{27725(e,r,s){s.r(r),s.d(r,{default:()=>l});var a=s(74848),t=(s(96540),s(34164)),c=s(23891),u=s(19912),i=s(22831),h=s(76669);function l(e){return(0,a.jsx)(u.e3,{className:(0,t.A)(c.G.wrapper.docsPages),children:(0,a.jsx)(h.A,{children:(0,i.v)(e.route.routes)})})}}}]);

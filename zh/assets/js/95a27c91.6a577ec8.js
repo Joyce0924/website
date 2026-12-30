@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk_project_hami_website||=[]).push([[6956],{354(e){e.exports=JSON.parse('{"metadata":{"permalink":"/website/zh/blog","page":1,"postsPerPage":10,"totalPages":3,"totalCount":29,"nextPage":"/website/zh/blog/page/2","blogDescription":"HAMi \u9879\u76ee\u7684\u6700\u65b0\u8d44\u8baf","blogTitle":"HAMi \u535a\u5ba2"}}')}}]);

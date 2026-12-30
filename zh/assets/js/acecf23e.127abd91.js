@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk_project_hami_website||=[]).push([[81903],{1912(e){e.exports=JSON.parse('{"blogBasePath":"/website/zh/blog","blogTitle":"HAMi \u535a\u5ba2","authorsListPath":"/website/zh/blog/authors"}')}}]);
