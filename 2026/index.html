@@ -1186,6 +1186,67 @@
         color: var(--mint);
         margin-top: 12px;
       }
+      #drawer:has(#credits) .dhead {
+        background: #071e17;
+      }
+      #credits p {
+        text-wrap: balance;
+      }
+      #credits {
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid var(--edge);
+        scroll-margin-top: 84px;
+      }
+      .producers {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+        gap: 12px;
+      }
+      .producer {
+        padding: 15px 18px;
+        background: #a9fbd109;
+        border: 1px solid #b4fcd426;
+        border-radius: 14px;
+      }
+      .producer h4 {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin: 0;
+        font-size: 19px;
+        font-weight: 650;
+      }
+      .producer small {
+        color: var(--quiet);
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .producer-profiles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 20px;
+        margin-top: 6px;
+        color: var(--mint);
+      }
+      .producer a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 32px;
+        max-width: 100%;
+        font-size: 14px;
+        font-weight: 550;
+        overflow-wrap: anywhere;
+      }
+      .producer a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .producer svg.icon {
+        width: 1.07em;
+        height: 1.07em;
+      }
       .source-links,
       .tags {
         display: flex;
@@ -3852,15 +3913,6 @@
       #ack-catalog .ack-names b {
         font-weight: 530;
       }
-      #ack-catalog .ack-names a b::after {
-        content: "\00a0↗";
-        display: inline;
-        color: #92bfad;
-        font-size: 0.78em;
-      }
-      #ack-catalog .ack-names a:hover b {
-        color: var(--mint);
-      }
       #ack-catalog .ack-names small {
         display: block;
         color: var(--quiet);
@@ -6375,14 +6427,6 @@
         line-height: 1.15;
         text-wrap: balance;
       }
-      #events .event-summary p {
-        font: 450 clamp(12px, 1vw, 15px)/1.45 var(--sans);
-        color: #b4d3c3;
-        margin: 2.15svh auto 0;
-      }
-      #events .event-summary .text {
-        margin-top: 1.55svh;
-      }
       #events .event-summary {
         width: min(88vw, 1520px);
         justify-self: center;
@@ -6412,11 +6456,6 @@
         line-height: 1.25;
         color: #e0f3e7;
         text-wrap: balance;
-      }
-      .event-totals sup {
-        position: absolute;
-        margin-inline-start: 0.18em;
-        color: var(--mint);
       }
       #events.overview .tourlink {
         visibility: hidden;
@@ -6483,10 +6522,6 @@
         }
       }
       @media (max-height: 560px) and (orientation: landscape) {
-        #events .event-summary p {
-          margin-top: 1.2svh;
-          font-size: 10px;
-        }
         #events .event-totals {
           margin: 1.8svh auto 0;
           gap: 0.96svh 4%;
@@ -7111,14 +7146,8 @@
         #events .event-date {
           margin-bottom: min(2.4svh, 18px);
         }
-        #events .event-summary p {
-          margin-top: 1.65svh;
-        }
         #events .copy p {
           line-height: 1.59;
-        }
-        #events .event-summary .text {
-          margin-top: 1.38svh;
         }
       }
       @media (max-width: 760px) and (max-height: 705px) and (min-height: 521px) {
@@ -7135,9 +7164,6 @@
         }
         #events .story .event-totals {
           margin-top: 2.2svh;
-        }
-        #events .event-summary .text {
-          margin-top: 1.2svh;
         }
       }
       /* Bring consecutive chapters closer without shortening any pinned slide. */
@@ -7669,7 +7695,7 @@
         }
       }
     </style>
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="../favicon.ico" />
     <script>
       (() => {
         function queue(e) {
@@ -7713,7 +7739,7 @@
           ><a href="#community">Milestones</a><a href="#thanks">Thanks</a><a href="#wall">Wall</a>
         </nav>
         <div class="endnav">
-          <a id="language" href="./zh.html" hreflang="zh-CN" aria-label="Switch to Chinese"
+          <a id="language" href="./zh.html?v=hami-f079343a" hreflang="zh-CN" aria-label="Switch to Chinese"
             >ZH</a
           ><button data-wrap class="pill compact">Your Wrapped <i data-icon="go"></i></button
           ><button id="menu" aria-label="Browse chapters" aria-expanded="false">
@@ -8551,10 +8577,9 @@
             { "zh": "平安证券", "en": "Ping An Securities" },
             {
               "zh": "中国东信",
-              "en": "China-ASEAN Information Harbor",
-              "linkName": "China Eastcom"
+              "en": "China-ASEAN Information Harbor"
             },
-            { "zh": "科大讯飞", "en": "iFLYTEK", "linkName": "iFlytek" },
+            { "zh": "科大讯飞", "en": "iFLYTEK" },
             { "zh": "某电力公司", "en": "An unnamed power company" },
             { "zh": "梅赛德斯-奔驰", "en": "Mercedes-Benz" },
             { "zh": "蔚来汽车", "en": "NIO" },
@@ -8571,43 +8596,40 @@
             { "zh": "土豆数据", "en": "i-tudou" },
             { "zh": "微店", "en": "Weidian" },
             { "zh": "Momenta", "en": "Momenta" },
-            { "zh": "Empathy.co", "en": "Empathy.co", "linkName": "Empathy" },
+            { "zh": "Empathy.co", "en": "Empathy.co" },
             { "zh": "顺丰科技", "en": "SF Technology" },
             { "zh": "同程旅行", "en": "Tongcheng Travel" },
             { "zh": "元 OpenStation", "en": "OpenStation" },
             { "zh": "伯德睿捷", "en": "RageHealth" },
             { "zh": "新华三", "en": "H3C" },
-            { "zh": "SNOW", "en": "SNOW", "linkName": "Snow" },
-            { "zh": "浩方集团", "en": "HOFAN", "linkName": "Haofang" },
+            { "zh": "SNOW", "en": "SNOW" },
+            { "zh": "浩方集团", "en": "HOFAN" },
             { "zh": "元戎启行", "en": "DeepRoute.ai" },
             { "zh": "LinkedIn", "en": "LinkedIn" },
-            { "zh": "联汇科技", "en": "Lianhui Technology", "linkName": "Hangzhou Lianhui" },
+            { "zh": "联汇科技", "en": "Lianhui Technology" },
             { "zh": "马上消费金融", "en": "Mashang Consumer Finance" },
             { "zh": "酷开科技", "en": "Coocaa Technology" },
             {
               "zh": "轩辕网络",
-              "en": "Xuanyuan Network",
-              "linkName": "Xuanyuan Network Technology Co., Ltd."
+              "en": "Xuanyuan Network"
             },
-            { "zh": "贝壳找房", "en": "Ke Holdings", "linkName": "Ke Holdings Inc." },
+            { "zh": "贝壳找房", "en": "Ke Holdings" },
             {
               "zh": "中化农业 MAP",
-              "en": "Sinochem Agriculture MAP",
-              "linkName": "Sinochem Modern Agriculture"
+              "en": "Sinochem Agriculture MAP"
             },
             { "zh": "中信证券", "en": "CITIC Securities" },
             { "zh": "Bloomberg", "en": "Bloomberg" },
-            { "zh": "Viettel Cloud", "en": "Viettel Cloud", "linkName": "Viettel" },
+            { "zh": "Viettel Cloud", "en": "Viettel Cloud" },
             { "zh": "联易融", "en": "Linklogis" },
-            { "zh": "PREP", "en": "PREP", "linkName": "Prep EDU" },
+            { "zh": "PREP", "en": "PREP" },
             { "zh": "新浪微博", "en": "Sina Weibo" },
-            { "zh": "赛力斯", "en": "SERES", "linkName": "Seres" },
+            { "zh": "赛力斯", "en": "SERES" },
             { "zh": "喔趣科技", "en": "Woqu" },
             { "zh": "众调科技", "en": "Unicdata" },
             {
               "zh": "艾莎医学",
-              "en": "Ashermed",
-              "linkName": "Shanghai Ashermed Medical Technology Co., Ltd."
+              "en": "Ashermed"
             },
             { "zh": "卓驭科技", "en": "ZYT" },
             { "zh": "烽火通信", "en": "FiberHome" },
@@ -8615,7 +8637,7 @@
             { "zh": "SAP", "en": "SAP" },
             { "zh": "中国电子科技集团", "en": "China Electronics Technology Group" },
             { "zh": "亚信科技", "en": "AsiaInfo" },
-            { "zh": "辰安科技", "en": "GSafety", "linkName": "Gsafety" },
+            { "zh": "辰安科技", "en": "GSafety" },
             { "zh": "博维智慧科技", "en": "BoardWare" },
             { "zh": "复星医药", "en": "Fosun Pharma" },
             { "zh": "景嘉微", "en": "Jingjia Micro" },
@@ -8625,9 +8647,9 @@
             { "zh": "华为", "en": "Huawei" },
             { "zh": "中电金信", "en": "GienTech" },
             { "zh": "深信服", "en": "Sangfor" },
-            { "zh": "思特奇", "en": "SI-TECH", "linkName": "si-tech" },
+            { "zh": "思特奇", "en": "SI-TECH" },
             { "zh": "北软互联", "en": "Northsoft" },
-            { "zh": "第四范式（Phancy）", "en": "Phancy (4Paradigm)", "linkName": "4paradigm" },
+            { "zh": "第四范式（Phancy）", "en": "Phancy (4Paradigm)" },
             { "zh": "宁波银行", "en": "Bank of Ningbo" },
             { "zh": "银联商务", "en": "UnionPay Merchant Services" },
             { "zh": "清程极智", "en": "Qingcheng.AI" },
@@ -8636,8 +8658,7 @@
               "zh": "TODEA",
               "en": "TODEA",
               "noteZh": "技术验证",
-              "noteEn": "Technical validation",
-              "linkName": "Todea"
+              "noteEn": "Technical validation"
             }
           ]
         },
@@ -8652,8 +8673,7 @@
             { "zh": "东华大学", "en": "Donghua University" },
             {
               "zh": "南开大学网络实验室",
-              "en": "Nankai University Network Laboratory",
-              "linkName": "Nankai University - Network Laboratory"
+              "en": "Nankai University Network Laboratory"
             },
             { "zh": "哈尔滨工业大学", "en": "Harbin Institute of Technology" },
             { "zh": "东南大学", "en": "Southeast University" },
@@ -8692,8 +8712,7 @@
           "items": [
             {
               "zh": "移动云",
-              "en": "China Mobile Cloud",
-              "linkName": "ECloud (China Mobile Cloud)"
+              "en": "China Mobile Cloud"
             },
             { "zh": "中国移动", "en": "China Mobile" },
             { "zh": "中国联通工业互联网", "en": "China Unicom Industrial Internet" },
@@ -8709,14 +8728,14 @@
               "noteZh": "海光 vDCU",
               "noteEn": "Hygon vDCU"
             },
-            { "zh": "Lintasarta Cloudeka", "en": "Lintasarta Cloudeka", "linkName": "Cloudeka" },
+            { "zh": "Lintasarta Cloudeka", "en": "Lintasarta Cloudeka" },
             { "zh": "常青云", "en": "Changqing Cloud" },
             { "zh": "互盟科技", "en": "Humeng Technology" },
             { "zh": "电科云", "en": "CETC Cloud" },
             { "zh": "灵雀云", "en": "Alauda" },
             { "zh": "好雨云", "en": "Goodrain Cloud" },
             { "zh": "精灵云", "en": "Ghostcloud" },
-            { "zh": "品高云", "en": "BingoCloud", "linkName": "Guangzhou Pingao" },
+            { "zh": "品高云", "en": "BingoCloud" },
             { "zh": "SUSE Rancher", "en": "SUSE Rancher" },
             { "zh": "DaoCloud 道客", "en": "DaoCloud" },
             { "zh": "秒云", "en": "Miaoyun" },
@@ -8726,8 +8745,7 @@
               "zh": "Cozystack",
               "en": "Cozystack",
               "noteZh": "Ænix",
-              "noteEn": "Ænix",
-              "linkName": "CozyStack"
+              "noteEn": "Ænix"
             },
             { "zh": "DKubeX", "en": "DKubeX" },
             { "zh": "Hikube", "en": "Hikube" },
@@ -8909,12 +8927,12 @@
               "noteZh": "T100 · 开发版",
               "noteEn": "T100 · Development version"
             },
-            { "zh": "天数智芯", "en": "Iluvatar CoreX", "linkName": "Iluvatar" },
+            { "zh": "天数智芯", "en": "Iluvatar CoreX" },
             { "zh": "燧原科技", "en": "Enflame" },
             { "zh": "昆仑芯", "en": "Kunlunxin" },
-            { "zh": "壁仞科技", "en": "Biren Technology", "linkName": "Biren" },
+            { "zh": "壁仞科技", "en": "Biren Technology" },
             { "zh": "瀚博半导体", "en": "Vastai" },
-            { "zh": "AWS Neuron", "en": "AWS Neuron", "linkName": "AWS" },
+            { "zh": "AWS Neuron", "en": "AWS Neuron" },
             {
               "zh": "平头哥",
               "en": "T-Head",
@@ -9103,7 +9121,8 @@
           "110": "./media/639789cdf6b8ffb63ff9.png",
           "111": "./media/23262eb546d31b6097f5.svg",
           "112": "./media/3a2cd7c261ff335e2461.png",
-          "113": "./media/6ded078bb47443c6e1fb.png"
+          "113": "./media/6ded078bb47443c6e1fb.png",
+          "114": "./media/4ff8412150854ce550b0.png"
         }
       }
     </script>
@@ -14606,13 +14625,10 @@
                 eventTotals[i] +
                 "</b><span>" +
                 l +
-                (i ? "" : "<sup>*</sup>") +
                 "</span></div>",
             )
             .join("") +
-          "</div><p>* The meeting count is preliminary.</p>" +
-          plain("Explore the event index", "tour") +
-          "</div>"
+          "</div></div>"
         );
       }
       function ranks(rows, cls = "") {
@@ -14922,7 +14938,7 @@
               fmt(Object.values(repositoryStars).reduce((total, stars) => total + stars, 0)),
               "stars on GitHub.",
               "",
-              plain("How we counted", "scope"),
+              "",
               "stars",
             ],
           ],
@@ -15118,9 +15134,8 @@
               "<h2>" +
               (big ? '<span class="large">' + big + "</span>" : "") +
               title +
-              "</h2><p>" +
-              body +
-              "</p>" +
+              "</h2>" +
+              (body ? "<p>" + body + "</p>" : "") +
               action +
               "</div>"
             );
@@ -15274,7 +15289,7 @@
           assets = JSON.parse($("ack-assets").textContent);
         const books = [
           DATA.orgs.map((o, k) => ({ name: o.alt, key: k, href: o.href })),
-          DATA.adopters.map((name, i) => ({ name, key: assets.ad[i][0], href: assets.ad[i][1] })),
+          DATA.adopters.map((name, i) => ({ name, key: assets.ad[i][0] })),
           ids.map((key) => ({
             key,
             name: key === 2 ? "Phancy (4Paradigm)" : DATA.orgs[key].alt,
@@ -15286,11 +15301,15 @@
           rosters = order.map((i) =>
             books[i].filter(({ name }) => !["CenCloud", "RiseUnion"].includes(name)),
           );
+        // Use the community brief's UnionPay mark only on the adopter wall.
+        rosters[0] = rosters[0].map((entry) =>
+          entry.name === "4paradigm" ? { name: "China UnionPay", key: 114 } : entry,
+        );
         // Keep the first nine marks in the same order on phones and wide displays.
         const featured = [
           "Dynamia",
           "DaoCloud",
-          "4paradigm",
+          "China UnionPay",
           "Mercedes-Benz",
           "Bloomberg",
           "LinkedIn",
@@ -15664,9 +15683,6 @@
         // directory separate from the carousel, partner lists and support matrix.
         function acknowledgements() {
           const groups = JSON.parse($("ack-directory").textContent);
-          const links = new Map(
-            [...books[3], ...DATA.vendors, ...books[1]].map(({ name, href }) => [name, href]),
-          );
           const total = groups.reduce((count, group) => count + group.items.length, 0);
           const title = CN ? "完整鸣谢名单" : "Acknowledgements";
           const category = CN ? "按类别筛选" : "Filter by category";
@@ -15699,13 +15715,7 @@
               list.className = "ack-names";
               size.textContent = group.items.length;
               for (const entry of group.items) {
-                const url = links.get(entry.linkName || entry.en);
-                const row = document.createElement(url ? "a" : "span");
-                if (url) {
-                  row.href = url;
-                  row.target = "_blank";
-                  row.rel = "noopener noreferrer";
-                }
+                const row = document.createElement("span");
                 const name = document.createElement("b");
                 name.textContent = label(entry);
                 row.append(name);
@@ -15721,20 +15731,12 @@
               results.append(block);
               return { block, count: group.items.length };
             });
-            const source = document.createElement("div");
-            source.className = "ack-extra";
-            source.innerHTML = link(
-              CN ? "GitHub 用户名录" : "Adopter directory on GitHub",
-              github + "website/blob/master/src/data/adopters.json",
-            );
-            results.append(source);
             function render() {
               let shown = 0;
               for (const item of entries) {
                 item.block.hidden = !!filter.value && filter.value !== item.block.dataset.group;
                 if (!item.block.hidden) shown += item.count;
               }
-              source.hidden = !!filter.value;
               count.textContent = filter.value
                 ? CN
                   ? "显示 " + shown + " / " + total + " 项"
@@ -17386,6 +17388,7 @@
                   : "none";
               if (!art) {
                 const paragraph = p.querySelector("p");
+                if (!paragraph) continue;
                 for (const [part, delay] of p.lastElementChild === paragraph
                   ? [[paragraph, 0.105]]
                   : [
@@ -17430,6 +17433,43 @@
         "</tr></thead><tbody>" +
         rows.map((r) => "<tr>" + r.map((s) => "<td>" + s + "</td>").join("") + "</tr>").join("") +
         "</tbody></table></div>";
+      function productionCredits() {
+        const producers = [
+          {
+            name: "Joyce",
+            login: "Joyce0924",
+            linkedin: "https://www.linkedin.com/in/xinran-zhao-219097444/",
+            email: "xinran.zhao@dynamia.ai",
+          },
+          {
+            name: "Chris",
+            login: "chrisyy29",
+            linkedin: "https://www.linkedin.com/in/%E4%B8%8A%E5%AA%9B-%E9%AB%98-095059442/",
+            email: "shangyuan.gao@dynamia.ai",
+          },
+        ];
+        const cards = producers
+          .map(
+            ({ name, login, linkedin, email }) =>
+              `<div class="producer">
+                <h4>${name}<small>${CN ? "制作人" : "Producer"}</small></h4>
+                <div class="producer-profiles">
+                  <a href="https://github.com/${login}" target="_blank" rel="noopener noreferrer" aria-label="GitHub @${login}">${icon("git")}@${login}</a>
+                  <a href="${linkedin}" target="_blank" rel="noopener noreferrer" aria-label="${name} · LinkedIn">LinkedIn${icon("go")}</a>
+                </div>
+                <a href="mailto:${email}">${email}</a>
+              </div>`,
+          )
+          .join("");
+        const thanks = CN
+          ? "感谢密瓜智能（Dynamia）团队制作 HAMi 2026 个人年度报告和社区年鉴。"
+          : "Thank you to the team at Dynamia for creating HAMi 2026 Wrapped and the Community Yearbook.";
+        return `<section id="credits" aria-labelledby="credits-title">
+          <h3 id="credits-title">${CN ? "制作致谢" : "Production credits"}</h3>
+          <p>${thanks}</p>
+          <div class="producers">${cards}</div>
+        </section>`;
+      }
       function coverage() {
         return (
           '<h3>What counts as a contribution?</h3><p>GitHub activity runs from January 1 through December 29, 2026, inclusive, in UTC. We counted unique GitHub accounts that authored a pull request opened or merged during the period, opened an issue, reviewed someone else’s PR or commented on another person’s issue. Known bots, self-reviews and records without an identifiable author are excluded. Being reviewed alone does not qualify.</p><p>First contributions and the all-time count use the same activity types in the available history of these five repositories. A first merged PR can follow an earlier issue or review.</p><div class="source-links">' +
@@ -17439,6 +17479,10 @@
           '<h3>Sources and design credits</h3><p>Photography from the HAMi community collection and project publications. The project supplied the HAMi brand and mascot. The globe uses Natural Earth land polygons. Manrope is distributed under the SIL Open Font License.</p><div class="source-links">' +
           link("Project blog", web + "blog") +
           link("Community roster", web + "community") +
+          link(
+            "Adopter directory on GitHub",
+            github + "website/blob/master/src/data/adopters.json",
+          ) +
           link("CNCF case studies", web + "case-studies") +
           link(
             "Contributing organizations",
@@ -17451,7 +17495,8 @@
           link("Manrope", "https://github.com/google/fonts/tree/main/ofl/manrope") +
           "</div><details><summary>Font license</summary><pre>" +
           DATA.fontLicense.replaceAll("<", "&lt;") +
-          "</pre></details>"
+          "</pre></details>" +
+          productionCredits()
         );
       }
       function showDialog(d) {
@@ -18508,6 +18553,8 @@
           wrapped("", false);
           return;
         }
+        const showCredits = id === "credits";
+        if (showCredits) id = "yours";
         const roster = id === "authors" || id === "directory" ? id : null;
         if (roster) {
           id = "people";
@@ -18523,6 +18570,10 @@
         move();
         drawSky(0, themePhase);
         if (roster) panel(roster);
+        if (showCredits) {
+          panel("scope");
+          $("credits").scrollIntoView({ block: "start", behavior: "instant" });
+        }
       }
       yearStats.hit("page_view");
       initialLocation();
