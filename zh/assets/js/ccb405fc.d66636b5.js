@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk_project_hami_website||=[]).push([[61187],{8456(e){e.exports=JSON.parse('{"name":"plugin-events","id":"default"}')}}]);
