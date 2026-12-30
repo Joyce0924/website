@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk_project_hami_website||=[]).push([[34207],{34673(s){s.exports=JSON.parse('{"slug":"coscup-2026"}')}}]);

@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk_project_hami_website||=[]).push([[45606],{36683(e){e.exports=JSON.parse('{"metadata":{"permalink":"/website/blog/page/2","page":2,"postsPerPage":10,"totalPages":3,"totalCount":29,"previousPage":"/website/blog","nextPage":"/website/blog/page/3","blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk_project_hami_website||=[]).push([[17042],{33700(e){e.exports=JSON.parse('{"metadata":{"permalink":"/website/changelog","page":1,"postsPerPage":20,"totalPages":1,"totalCount":11,"blogDescription":"Keep yourself up-to-date about new features in every release","blogTitle":"HAMi Changelog"}}')}}]);
