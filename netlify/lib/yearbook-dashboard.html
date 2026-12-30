@@ -627,7 +627,9 @@
           <h2>访客留言</h2>
           <span class="small" id="letterCount"></span>
         </div>
-        <p class="hint">仅管理员可见。点击播放可收听语音，导出仅包含已加载的文字和语音时长。</p>
+        <p class="hint">
+          看板和导出仅限管理员访问。已公开的文字和语音可在留言墙查看。开场寄语不计入统计。
+        </p>
         <div id="messages"></div>
         <button id="more" hidden>加载更多</button>
       </section>
@@ -1009,7 +1011,11 @@
           meta.append(
             el(
               "small",
-              (row.lang === "zh" ? "中文" : "英文") + " · " + (row.seconds ? "语音" : "文字"),
+              (row.lang === "zh" ? "中文" : "英文") +
+                " · " +
+                (row.seconds ? "语音" : "文字") +
+                " · " +
+                (row.visibility === "public" ? "已公开" : "仅管理员可见"),
             ),
           );
           item.append(meta);
@@ -1101,13 +1107,14 @@
         if (!ready || expired) return;
         const rows = inbox
           ? [
-              ["时间（北京时间）", "语言", "类型", "留言内容", "时长（秒）"],
+              ["时间（北京时间）", "语言", "类型", "留言内容", "时长（秒）", "可见范围"],
               ...letters.map((r) => [
                 clock(Date.parse(r.createdAt)),
                 r.lang === "zh" ? "中文" : "英文",
                 r.seconds ? "语音" : "文字",
                 r.text,
                 r.seconds,
+                r.visibility === "public" ? "已公开" : "仅管理员可见",
               ]),
             ]
           : [

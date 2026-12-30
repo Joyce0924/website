@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { productionStore } from "../lib/yearbook-store.mjs";
+import { publicFeed, publicTail } from "../lib/yearbook-public.mjs";
 import { authorized } from "../lib/yearbook-auth.mjs";
 import { setTimeout as pause } from "node:timers/promises";
 
@@ -30,8 +31,10 @@ const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 const read = (store, key) => store.getWithMetadata(key, { type: "json", consistency: "strong" });
 
 function parseMessage(data) {
-  if (!data || Object.keys(data).sort().join(",") !== "id,lang,text") return 400;
-  const { id, lang, text } = data;
+  if (!data) return 400;
+  const { id, lang, text, visibility } = data;
+  const expected = visibility === "public" ? "id,lang,text,visibility" : "id,lang,text";
+  if (Object.keys(data).sort().join(",") !== expected) return 400;
   if (!validId(id)) return 400;
   if (!validLang(lang) || typeof text !== "string") return 400;
   // Match the wall's code-point counter, NFC normalization, and visible-character rule.
@@ -42,7 +45,7 @@ function parseMessage(data) {
     return 400;
   const clean = text.normalize("NFC").replace(/\s+/g, " ").trim();
   if (!/[\p{L}\p{N}\p{S}]/u.test(clean) || Array.from(clean).length > 60) return 400;
-  return { id, lang, text: clean, seconds: 0 };
+  return { id, lang, text: clean, seconds: 0, visibility };
 }
 
 async function bodyBytes(req, limit) {
@@ -99,11 +102,13 @@ async function parseBody(req, query) {
   if (type === "audio/wav") {
     const id = query.get("id");
     const lang = query.get("lang");
-    if (query.size !== 2 || !validId(id) || !validLang(lang)) return 400;
+    const visibility = query.get("visibility");
+    if (query.size !== (visibility === "public" ? 3 : 2) || !validId(id) || !validLang(lang))
+      return 400;
     const audio = await bodyBytes(req, WAV_LIMIT);
     if (typeof audio === "number") return audio;
     const seconds = secondsOf(audio);
-    return seconds ? { id, lang, text: "", seconds, audio } : 400;
+    return seconds ? { id, lang, text: "", seconds, audio, visibility } : 400;
   }
   if (query.size) return 403;
   if (type !== "application/json") return 415;
@@ -126,8 +131,11 @@ const headKey = (date) => "days/" + date;
 const archiveKey = (date, page) => "pages/" + date + "/" + page;
 
 const audioKey = (date, id) => "audio/" + date + "/" + id;
-const fingerprint = ({ lang, text, audio }) =>
+// Preserve existing private tickets, but bind any new public opt-in to the
+// payload. A replay of a private message can never change its visibility.
+const fingerprint = ({ lang, text, audio, visibility }) =>
   createHash("sha256")
+    .update(visibility === "public" ? "public:" : "")
     .update(audio ? "wav:" : "text:")
     .update(lang)
     .update(audio ?? text)
@@ -152,7 +160,8 @@ async function append(store, message, ms) {
     if (ticket) {
       const prior = ticket.data.page;
       const target = prior < page ? (await read(store, archiveKey(date, prior))).data : rows;
-      if (target.some((row) => row.id === id)) return 200;
+      const existing = target.find((row) => row.id === id);
+      if (existing) return existing;
     }
     const full = rows.length === PAGE;
     const next = full ? page + 1 : page;
@@ -167,8 +176,12 @@ async function append(store, message, ms) {
     // Full pages are immutable. Publish the archive before advancing the head.
     if (full) await store.set(archiveKey(date, page), JSON.stringify(rows), { onlyIfNew: true });
     const row = { id, lang, text, date, createdAt: new Date(stamp).toISOString(), seconds };
+    if (message.visibility === "public") row.visibility = "public";
     const data = { page: next, rows: full ? [row] : [...rows, row] };
-    if (await replace(store, headKey(date), head, data)) return 200;
+    const tail = await publicTail(store, head?.data.public, row);
+    if (tail === false) continue;
+    if (tail) data.public = tail;
+    if (await replace(store, headKey(date), head, data)) return row;
   }
   return 503;
 }
@@ -215,7 +228,7 @@ async function inbox(store, { dates, offset }) {
   return { rows, nextCursor: null };
 }
 
-async function loadVoice(store, date, id) {
+async function loadVoice(store, date, id, publicOnly) {
   const ticket = (await read(store, "ids/" + id))?.data;
   if (!ticket || isoDay(ticket.stamp + 8 * 3600000) !== date) return reply(404);
   const head = (await read(store, headKey(date)))?.data;
@@ -223,14 +236,14 @@ async function loadVoice(store, date, id) {
   const block =
     ticket.page === head.page ? head.rows : (await read(store, archiveKey(date, ticket.page))).data;
   const row = block.find((item) => item.id === id && item.seconds > 0);
-  if (!row) return reply(404);
+  if (!row || (publicOnly && row.visibility !== "public")) return reply(404);
   const clip = await store.getWithMetadata(audioKey(date, id), {
     type: "arrayBuffer",
     consistency: "strong",
   });
   if (!clip) return reply(404);
   const audio = new Uint8Array(clip.data);
-  if (secondsOf(audio) !== row.seconds || fingerprint({ lang: row.lang, audio }) !== ticket.digest)
+  if (secondsOf(audio) !== row.seconds || fingerprint({ ...row, audio }) !== ticket.digest)
     return reply(503);
   return new Response(audio, {
     headers: {
@@ -254,24 +267,40 @@ export function createHandler({ store, authorize = authorized, now = Date.now } 
         if (!origin) return reply(403);
         const message = await parseBody(req, url.searchParams);
         if (typeof message === "number") return reply(message);
-        const status = await append(
+        const row = await append(
           store ?? (await productionStore("yearbook-inbox-2026")),
           message,
           Number(now()),
         );
-        if (status !== 200) return reply(status);
-        return Response.json(
-          { message: { id: message.id, text: message.text, seconds: message.seconds } },
-          { headers },
-        );
+        if (typeof row === "number") return reply(row);
+        const { id, text, seconds } = row;
+        const result = { id, text, seconds };
+        if (row.visibility === "public") result.date = row.date;
+        return Response.json({ message: result }, { headers });
       }
       if (req.method !== "GET") return reply(405);
-      if (!authorize(req)) return reply(401);
-      if (url.searchParams.has("voice")) {
-        const date = url.searchParams.get("date");
-        const id = url.searchParams.get("voice");
-        if (url.searchParams.size !== 2 || !isDay(date) || !validId(id)) return reply(400);
-        return await loadVoice(store ?? (await productionStore("yearbook-inbox-2026")), date, id);
+      const query = url.searchParams;
+      const publicOnly = query.get("public") === "1";
+      if (!publicOnly && !authorize(req)) return reply(401);
+      if (query.has("voice")) {
+        const date = query.get("date");
+        const id = query.get("voice");
+        if (query.size !== (publicOnly ? 3 : 2) || !isDay(date) || !validId(id)) return reply(400);
+        return await loadVoice(
+          store ?? (await productionStore("yearbook-inbox-2026")),
+          date,
+          id,
+          publicOnly,
+        );
+      }
+      if (publicOnly) {
+        const cursor = query.get("cursor");
+        if (query.size !== (cursor === null ? 1 : 2)) return reply(400);
+        const feed = await publicFeed(
+          store ?? (await productionStore("yearbook-inbox-2026")),
+          cursor,
+        );
+        return feed ? Response.json(feed, { headers }) : reply(400);
       }
       const range = dateRange(url.searchParams);
       if (!range) return reply(400);
